@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olimpiade Zio - Level TK</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+    body { background: #e0f7fa; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 480px; margin: 10px auto; padding: 20px; border-radius: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .hidden { display: none !important; }
+    
+    /* Tombol Menu Pelajaran */
+    .btn-mapel { display: block; width: 100%; padding: 16px; margin: 12px 0; font-size: 19px; font-weight: bold; color: white; border: none; border-radius: 18px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
+    .btn-mapel:active { transform: translateY(4px); box-shadow: none; }
+    .bg-mtk { background: #118ab2; }
+    .bg-ipa { background: #06d6a0; color: #073b4c; }
+    .bg-ing { background: #ff9f1c; }
+    .btn-kembali { background: #ad85bd; color: white; border: none; border-radius: 15px; padding: 12px; width: 100%; font-size: 15px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #7b588a; }
+
+    /* Area Kuis */
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .badge { background: #ffecb3; color: #ff8f00; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+    .btn-suara { background: #ff7043; color: white; border: none; border-radius: 50px; padding: 12px 24px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #d84315; margin-bottom: 15px; }
+    .btn-suara:active { transform: translateY(4px); box-shadow: none; }
+    .gambar-soal-box { background: #f1f8e9; border-radius: 20px; padding: 15px; margin-bottom: 15px; min-height: 140px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .gambar-soal-box img { width: 85px; height: 85px; object-fit: contain; animation: membal 2s infinite; }
+    .teks-soal { font-size: 20px; font-weight: bold; color: #118ab2; margin: 10px 0 20px; line-height: 1.4; }
+    .grid-opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-opsi { background: #fff; border: 3px solid #81d4fa; border-radius: 20px; padding: 15px 10px; font-size: 22px; font-weight: bold; color: #0277bd; cursor: pointer; box-shadow: 0 5px 0 #81d4fa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .btn-opsi img { width: 65px; height: 65px; object-fit: contain; }
+    .btn-opsi:active { transform: translateY(4px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #4caf50; box-shadow: 0 5px 0 #4caf50; color: #2e7d32; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 5px 0 #e53935; color: #c62828; }
+    .kotak-warna { width: 60px; height: 60px; border-radius: 15px; border: 2px solid #ddd; }
+    .btn-lanjut { background: #4caf50; color: white; border: none; border-radius: 15px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 5px 0 #2e7d32; display: none; }
+    @keyframes membal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  </style>
+</head>
+<body>
+
+<!-- MENU 3 PELAJARAN ZIO -->
+<div class="card" id="menu-mapel">
+  <h1 style="color:#ff6b6b; margin-bottom:5px;">👶 Zio (Level TK)</h1>
+  <p style="font-size:17px; color:#555;">Pilih pelajaran seru hari ini:</p>
+  <button class="btn-mapel bg-mtk" onclick="mulaiKuis('MTK')">🔢 Matematika & Berhitung</button>
+  <button class="btn-mapel bg-ipa" onclick="mulaiKuis('IPA')">🦁 Sains, Warna & Huruf</button>
+  <button class="btn-mapel bg-ing" onclick="mulaiKuis('ING')">🇬🇧 Bahasa Inggris</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Ganti Profil (Zio / Eca)</button>
+</div>
+
+<!-- AREA KUIS INTERAKTIF -->
+<div class="card hidden" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="kategori-soal">Kategori</span>
+    <span class="badge" id="nomor-soal">1 / 2</span>
+  </div>
+  <button class="btn-suara" onclick="putarAudioSoal()">🔊 Dengarkan Soal</button>
+  <div class="gambar-soal-box" id="wadah-gambar"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="kembaliKeMenu()">⬅️ Pilih Pelajaran Lain</button>
+</div>
+
+<script>
+  // DATABASE SOAL PER PELAJARAN
+  const dbZio = {
+    MTK: [
+      {
+        kategori: "🔢 Berhitung",
+        teks: "Halo Zio! Coba hitung, ada berapa banyak buah apel di atas?",
+        audioMp3: "audio/mtk_1.mp3",
+        gambarSoal: ["https://flaticon.com", "https://flaticon.com", "https://flaticon.com", "https://flaticon.com"],
+        opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }],
+        jawabanBenar: 1
+      }
+    ],
+    IPA: [
+      {
+        kategori: "🔤 Tebak Huruf",
+        teks: "Hewan apa ini? Gajah! Huruf depan kata GAJAH adalah huruf apa ya?",
+        audioMp3: "audio/ipa_1.mp3",
+        gambarSoal: ["https://flaticon.com"],
+        opsi: [{ teks: "B" }, { teks: "G" }, { teks: "K" }, { teks: "M" }],
+        jawabanBenar: 1
+      },
+      {
+        kategori: "🎨 Tebak Warna",
+        teks: "Buah pisang ini warnanya apa ya Zio? Ayo pencet warna yang sama!",
+        audioMp3: "audio/ipa_2.mp3",
+        gambarSoal: ["https://flaticon.com"],
+        opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Hijau", warna: "#4caf50" }],
+        jawabanBenar: 2
+      }
+    ],
+    ING: [
+      {
+        kategori: "🇬🇧 Bahasa Inggris",
+        teks: "Which one is a CAT? Yang manakah gambar KUCING?",
+        audioMp3: "audio/ing_1.mp3",
+        gambarSoal: ["https://flaticon.com"],
+        opsi: [
+          { teks: "Dog", img: "https://flaticon.com" },
+          { teks: "Cat", img: "https://flaticon.com" },
+          { teks: "Bird", img: "https://flaticon.com" },
+          { teks: "Fish", img: "https://flaticon.com" }
+        ],
+        jawabanBenar: 1
+      }
+    ]
+  };
+
+  let daftarSoal = [], indeksSoal = 0, audioAktif = null, sudahDijawab = false;
+
+  function mulaiKuis(mapel) {
+    daftarSoal = dbZio[mapel];
+    indeksSoal = 0;
+    document.getElementById('menu-mapel').classList.add('hidden');
+    document.getElementById('layar-kuis').classList.remove('hidden');
+    tampilkanSoal();
+  }
+
+  function kembaliKeMenu() {
+    if (audioAktif) audioAktif.pause();
+    window.speechSynthesis.cancel();
+    document.getElementById('layar-kuis').classList.add('hidden');
+    document.getElementById('menu-mapel').classList.remove('hidden');
+  }
+
+  function tampilkanSoal() {
+    sudahDijawab = false;
+    document.getElementById('btn-lanjut').style.display = 'none';
+    const data = daftarSoal[indeksSoal];
+    document.getElementById('kategori-soal').innerText = data.kategori;
+    document.getElementById('nomor-soal').innerText = `${indeksSoal + 1} / ${daftarSoal.length}`;
+    document.getElementById('teks-soal').innerText = data.teks;
+
+    const wadahGambar = document.getElementById('wadah-gambar');
+    wadahGambar.innerHTML = '';
+    data.gambarSoal.forEach(url => { const img = document.createElement('img'); img.src = url; wadahGambar.appendChild(img); });
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    wadahOpsi.innerHTML = '';
+    data.opsi.forEach((item, idx) => {
+      const btn = document.createElement('button'); btn.className = 'btn-opsi';
+      if (item.img) { const imgOpsi = document.createElement('img'); imgOpsi.src = item.img; btn.appendChild(imgOpsi); }
+      if (item.warna) { const kotak = document.createElement('div'); kotak.className = 'kotak-warna'; kotak.style.backgroundColor = item.warna; btn.appendChild(kotak); }
+      const spanTeks = document.createElement('span'); spanTeks.innerText = item.teks; btn.appendChild(spanTeks);
+      btn.onclick = () => cekJawaban(idx, btn);
+      wadahOpsi.appendChild(btn);
+    });
+    putarAudioSoal();
+  }
+
+  function putarAudioSoal() {
+    if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
+    const data = daftarSoal[indeksSoal];
+    audioAktif = new Audio(data.audioMp3);
+    audioAktif.play().catch(() => {
+      window.speechSynthesis.cancel();
+      const ucapan = new SpeechSynthesisUtterance(data.teks);
+      ucapan.lang = 'id-ID'; ucapan.rate = 0.95; ucapan.pitch = 1.2;
+      window.speechSynthesis.speak(ucapan);
+    });
+  }
+
+  function cekJawaban(pilihanIdx, tombolDipilih) {
+    if (sudahDijawab) return;
+    if (pilihanIdx === daftarSoal[indeksSoal].jawabanBenar) {
+      sudahDijawab = true;
+      tombolDipilih.classList.add('benar');
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+      document.getElementById('btn-lanjut').style.display = 'block';
+    } else {
+      tombolDipilih.classList.add('salah');
+      setTimeout(() => tombolDipilih.classList.remove('salah'), 800);
+    }
+  }
+
+  function soalBerikutnya() {
+    indeksSoal++;
+    if (indeksSoal < daftarSoal.length) { tampilkanSoal(); }
+    else {
+      confetti({ particleCount: 150, spread: 100 });
+      alert("🎉 Hebat Sekali Zio! Semua soal di pelajaran ini selesai!");
+      kembaliKeMenu();
+    }
+  }
+</script>
+</body>
+</html>
