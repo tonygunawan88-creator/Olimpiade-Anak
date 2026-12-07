@@ -20,25 +20,25 @@
     .badge { background: #ffecb3; color: #ff8f00; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; }
     .btn-suara { background: #ff7043; color: white; border: none; border-radius: 50px; padding: 12px 24px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #d84315; margin-bottom: 15px; }
     .btn-suara:active { transform: translateY(4px); box-shadow: none; }
-    .gambar-soal-box { background: #f1f8e9; border-radius: 20px; padding: 15px; margin-bottom: 15px; min-height: 130px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .gambar-soal-box svg { width: 80px; height: 80px; animation: membal 2s infinite; }
-    .teks-soal { font-size: 20px; font-weight: bold; color: #118ab2; margin: 10px 0 20px; line-height: 1.4; }
+    .gambar-soal-box { background: #f1f8e9; border-radius: 20px; padding: 12px; margin-bottom: 15px; min-height: 120px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gambar-soal-box svg { width: 62px; height: 62px; animation: membal 2s infinite; }
+    .teks-soal { font-size: 19px; font-weight: bold; color: #118ab2; margin: 10px 0 18px; line-height: 1.4; }
     .grid-opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .btn-opsi { background: #fff; border: 3px solid #81d4fa; border-radius: 20px; padding: 15px 10px; font-size: 22px; font-weight: bold; color: #0277bd; cursor: pointer; box-shadow: 0 5px 0 #81d4fa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-    .btn-opsi svg { width: 65px; height: 65px; }
+    .btn-opsi { background: #fff; border: 3px solid #81d4fa; border-radius: 20px; padding: 14px 10px; font-size: 21px; font-weight: bold; color: #0277bd; cursor: pointer; box-shadow: 0 5px 0 #81d4fa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+    .btn-opsi svg { width: 60px; height: 60px; }
     .btn-opsi:active { transform: translateY(4px); box-shadow: none; }
     .btn-opsi.benar { background: #c8e6c9; border-color: #4caf50; box-shadow: 0 5px 0 #4caf50; color: #2e7d32; }
     .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 5px 0 #e53935; color: #c62828; }
-    .kotak-warna { width: 60px; height: 60px; border-radius: 15px; border: 2px solid #ddd; }
+    .kotak-warna { width: 55px; height: 55px; border-radius: 14px; border: 2px solid #ddd; }
     .btn-lanjut { background: #4caf50; color: white; border: none; border-radius: 15px; padding: 16px; width: 100%; font-size: 19px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 5px 0 #2e7d32; display: none; }
-    @keyframes membal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes membal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   </style>
 </head>
 <body>
 
 <div class="card" id="menu-mapel">
   <h1 style="color:#ff6b6b; margin-bottom:5px;">👶 Zio (Level TK)</h1>
-  <p style="font-size:17px; color:#555;">Pilih pelajaran seru hari ini:</p>
+  <p style="font-size:16px; color:#555;">Pilih pelajaran seru hari ini (30 Soal):</p>
   <button class="btn-mapel bg-mtk" onclick="mulaiKuis('MTK')">🔢 Matematika & Berhitung</button>
   <button class="btn-mapel bg-ipa" onclick="mulaiKuis('IPA')">🦁 Sains, Warna & Huruf</button>
   <button class="btn-mapel bg-ing" onclick="mulaiKuis('ING')">🇬🇧 Bahasa Inggris</button>
@@ -48,7 +48,7 @@
 <div class="card hidden" id="layar-kuis">
   <div class="header-kuis">
     <span class="badge" id="kategori-soal">Kategori</span>
-    <span class="badge" id="nomor-soal">1 / 4</span>
+    <span class="badge" id="nomor-soal">1 / 30</span>
   </div>
   <button class="btn-suara" onclick="putarAudioSoal()">🔊 Dengarkan Soal</button>
   <div class="gambar-soal-box" id="wadah-gambar"></div>
@@ -57,144 +57,124 @@
   <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
   <button class="btn-kembali" onclick="kembaliKeMenu()">⬅️ Pilih Pelajaran Lain</button>
 </div>
+
 <script>
   const SVG = {
-    apel: `<svg viewBox="0 0 100 100"><path d="M50 28 C35 18, 12 28, 15 55 C18 82, 40 92, 50 86 C60 92, 82 82, 85 55 C88 28, 65 18, 50 28 Z" fill="#ff3b30"/><path d="M50 28 Q52 10 62 8" stroke="#6d4c41" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 18 Q70 8 75 22 Q60 28 52 18 Z" fill="#4caf50"/><ellipse cx="32" cy="45" rx="5" ry="10" fill="#ff8a80" transform="rotate(-20 32 45)"/></svg>`,
+    apel: `<svg viewBox="0 0 100 100"><path d="M50 28 C35 18, 12 28, 15 55 C18 82, 40 92, 50 86 C60 92, 82 82, 85 55 C88 28, 65 18, 50 28 Z" fill="#ff3b30"/><path d="M50 28 Q52 10 62 8" stroke="#6d4c41" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 18 Q70 8 75 22 Q60 28 52 18 Z" fill="#4caf50"/></svg>`,
     pisang: `<svg viewBox="0 0 100 100"><path d="M20 75 Q55 95 85 30 Q88 22 80 20 Q60 65 18 65 Q12 68 20 75 Z" fill="#ffeb3b" stroke="#fbc02d" stroke-width="3"/><path d="M80 20 L84 14" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/></svg>`,
-    jeruk: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#ff9800"/><path d="M50 20 Q58 8 68 15 Q58 24 50 20 Z" fill="#4caf50"/><circle cx="38" cy="44" r="3" fill="#ffe0b2"/><circle cx="62" cy="60" r="3" fill="#ffe0b2"/></svg>`,
-    stroberi: `<svg viewBox="0 0 100 100"><path d="M25 35 Q50 25 75 35 Q80 65 50 90 Q20 65 25 35 Z" fill="#e91e63"/><path d="M30 35 L50 20 L70 35 L50 42 Z" fill="#4caf50"/><circle cx="42" cy="50" r="2.5" fill="#fff"/><circle cx="58" cy="50" r="2.5" fill="#fff"/><circle cx="50" cy="68" r="2.5" fill="#fff"/></svg>`,
+    jeruk: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#ff9800"/><path d="M50 20 Q58 8 68 15 Q58 24 50 20 Z" fill="#4caf50"/></svg>`,
+    stroberi: `<svg viewBox="0 0 100 100"><path d="M25 35 Q50 25 75 35 Q80 65 50 90 Q20 65 25 35 Z" fill="#e91e63"/><path d="M30 35 L50 20 L70 35 L50 42 Z" fill="#4caf50"/><circle cx="42" cy="50" r="2.5" fill="#fff"/><circle cx="58" cy="50" r="2.5" fill="#fff"/></svg>`,
+    anggur: `<svg viewBox="0 0 100 100"><circle cx="38" cy="40" r="13" fill="#9c27b0"/><circle cx="62" cy="40" r="13" fill="#9c27b0"/><circle cx="50" cy="58" r="13" fill="#8e24aa"/><circle cx="50" cy="76" r="12" fill="#7b1fa2"/><path d="M50 28 L55 14" stroke="#4caf50" stroke-width="5"/></svg>`,
+    semangka: `<svg viewBox="0 0 100 100"><path d="M15 40 A35 35 0 0 0 85 40 Z" fill="#4caf50"/><path d="M22 40 A28 28 0 0 0 78 40 Z" fill="#f44336"/><circle cx="42" cy="50" r="2.5" fill="#212121"/><circle cx="58" cy="50" r="2.5" fill="#212121"/></svg>`,
     bintang: `<svg viewBox="0 0 100 100"><polygon points="50,10 62,38 92,40 69,60 76,90 50,74 24,90 31,60 8,40 38,38" fill="#ffc107" stroke="#ffa000" stroke-width="3"/></svg>`,
     mobil: `<svg viewBox="0 0 100 100"><path d="M20 55 L30 35 L70 35 L80 55 L90 58 L90 75 L10 75 L10 58 Z" fill="#2196f3"/><rect x="34" y="40" width="14" height="13" fill="#bbdefb"/><rect x="52" y="40" width="14" height="13" fill="#bbdefb"/><circle cx="28" cy="75" r="11" fill="#333"/><circle cx="72" cy="75" r="11" fill="#333"/></svg>`,
+    bola: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#fff" stroke="#333" stroke-width="4"/><polygon points="50,32 64,42 58,58 42,58 36,42" fill="#333"/></svg>`,
+    matahari: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="26" fill="#ffeb3b" stroke="#fbc02d" stroke-width="4"/><path d="M50 10 V20 M50 80 V90 M10 50 H20 M80 50 H90 M22 22 L29 29 M71 71 L78 78 M78 22 L71 29 M29 71 L22 78" stroke="#ff9800" stroke-width="5" stroke-linecap="round"/></svg>`,
     gajah: `<svg viewBox="0 0 100 100"><circle cx="22" cy="48" r="18" fill="#90a4ae"/><circle cx="78" cy="48" r="18" fill="#90a4ae"/><circle cx="50" cy="50" r="28" fill="#b0bec5"/><path d="M44 58 Q44 88 60 85 Q66 84 62 76 Q54 78 54 58" fill="#b0bec5"/><circle cx="40" cy="45" r="4" fill="#263238"/><circle cx="60" cy="45" r="4" fill="#263238"/></svg>`,
     singa: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#e65100"/><circle cx="50" cy="52" r="26" fill="#ffb74d"/><circle cx="40" cy="48" r="4" fill="#212121"/><circle cx="60" cy="48" r="4" fill="#212121"/><polygon points="46,56 54,56 50,61" fill="#5d4037"/></svg>`,
-    kucing: `<svg viewBox="0 0 100 100"><polygon points="20,40 30,12 48,30" fill="#ffb74d"/><polygon points="80,40 70,12 52,30" fill="#ffb74d"/><circle cx="50" cy="55" r="32" fill="#ffa726"/><circle cx="38" cy="50" r="4.5" fill="#212121"/><circle cx="62" cy="50" r="4.5" fill="#212121"/><polygon points="46,58 54,58 50,63" fill="#ff7043"/><path d="M42 66 Q50 73 58 66" stroke="#212121" stroke-width="3" fill="none"/></svg>`,
+    kucing: `<svg viewBox="0 0 100 100"><polygon points="20,40 30,12 48,30" fill="#ffb74d"/><polygon points="80,40 70,12 52,30" fill="#ffb74d"/><circle cx="50" cy="55" r="32" fill="#ffa726"/><circle cx="38" cy="50" r="4.5" fill="#212121"/><circle cx="62" cy="50" r="4.5" fill="#212121"/><polygon points="46,58 54,58 50,63" fill="#ff7043"/></svg>`,
     anjing: `<svg viewBox="0 0 100 100"><ellipse cx="22" cy="52" rx="12" ry="24" fill="#6d4c41" transform="rotate(15 22 52)"/><ellipse cx="78" cy="52" rx="12" ry="24" fill="#6d4c41" transform="rotate(-15 78 52)"/><circle cx="50" cy="52" r="30" fill="#a1887f"/><circle cx="38" cy="46" r="4.5" fill="#212121"/><circle cx="62" cy="46" r="4.5" fill="#212121"/><ellipse cx="50" cy="58" rx="7" ry="5" fill="#212121"/></svg>`,
-    ikan: `<svg viewBox="0 0 100 100"><polygon points="75,50 95,30 95,70" fill="#ff7043"/><ellipse cx="45" cy="50" rx="35" ry="22" fill="#29b6f6"/><circle cx="25" cy="45" r="4" fill="#212121"/><path d="M45 35 Q55 50 45 65" stroke="#0288d1" stroke-width="3" fill="none"/></svg>`,
-    burung: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="28" fill="#ffee58"/><polygon points="75,50 92,55 75,60" fill="#ff7043"/><circle cx="60" cy="48" r="4" fill="#212121"/><path d="M35 55 Q48 45 52 60 Q40 65 35 55 Z" fill="#fdd835"/></svg>`,
+    ikan: `<svg viewBox="0 0 100 100"><polygon points="75,50 95,30 95,70" fill="#ff7043"/><ellipse cx="45" cy="50" rx="35" ry="22" fill="#29b6f6"/><circle cx="25" cy="45" r="4" fill="#212121"/></svg>`,
+    burung: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="28" fill="#ffee58"/><polygon points="75,50 92,55 75,60" fill="#ff7043"/><circle cx="60" cy="48" r="4" fill="#212121"/></svg>`,
+    kelinci: `<svg viewBox="0 0 100 100"><ellipse cx="38" cy="25" rx="8" ry="22" fill="#f8bbd0"/><ellipse cx="62" cy="25" rx="8" ry="22" fill="#f8bbd0"/><circle cx="50" cy="60" r="28" fill="#fce4ec"/><circle cx="40" cy="55" r="4" fill="#212121"/><circle cx="60" cy="55" r="4" fill="#212121"/></svg>`,
     tanya: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffca28"/><text x="50" y="68" font-size="55" font-weight="bold" text-anchor="middle" fill="#fff">?</text></svg>`
   };
-    const dbZio = {
+  const dbZio = {
     MTK: [
-      {
-        kategori: "🔢 Berhitung",
-        teks: "Halo Zio! Coba hitung, ada berapa banyak buah apel di atas?",
-        audioMp3: "audio/mtk_1.mp3",
-        gambarSoal: [SVG.apel, SVG.apel, SVG.apel, SVG.apel],
-        opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }],
-        jawabanBenar: 1
-      },
-      {
-        kategori: "🔢 Berhitung",
-        teks: "Wah ada bintang bersinar! Ada berapa jumlah bintangnya Zio?",
-        audioMp3: "audio/mtk_2.mp3",
-        gambarSoal: [SVG.bintang, SVG.bintang, SVG.bintang],
-        opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "5" }],
-        jawabanBenar: 1
-      },
-      {
-        kategori: "🔢 Berhitung",
-        teks: "Hitung mobil biru di atas! Ada berapa banyak mobilnya?",
-        audioMp3: "audio/mtk_3.mp3",
-        gambarSoal: [SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil],
-        opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }],
-        jawabanBenar: 1
-      },
-      {
-        kategori: "🔢 Berhitung",
-        teks: "Ada berapa buah jeruk segar di atas? Ayo dihitung pelan-pelan!",
-        audioMp3: "audio/mtk_4.mp3",
-        gambarSoal: [SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk],
-        opsi: [{ teks: "5" }, { teks: "6" }, { teks: "7" }, { teks: "8" }],
-        jawabanBenar: 1
-      }
+      { kategori: "🔢 Berhitung", teks: "Halo Zio! Coba hitung, ada berapa banyak buah apel di atas?", audioMp3: "audio/mtk_1.mp3", gambarSoal: [SVG.apel, SVG.apel, SVG.apel, SVG.apel], opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa buah pisang kuning di atas Zio?", gambarSoal: [SVG.pisang, SVG.pisang], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "4" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Hitung jumlah bintang bersinar di atas!", gambarSoal: [SVG.bintang, SVG.bintang, SVG.bintang], opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "5" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa banyak mobil biru di atas Zio?", gambarSoal: [SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Coba hitung buah jeruk segar di atas!", gambarSoal: [SVG.jeruk], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "4" }], jawabanBenar: 0 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa buah stroberi manis di atas?", gambarSoal: [SVG.stroberi, SVG.stroberi, SVG.stroberi, SVG.stroberi, SVG.stroberi, SVG.stroberi], opsi: [{ teks: "5" }, { teks: "6" }, { teks: "7" }, { teks: "8" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Hitung bola sepak di atas ada berapa?", gambarSoal: [SVG.bola, SVG.bola, SVG.bola, SVG.bola, SVG.bola, SVG.bola, SVG.bola], opsi: [{ teks: "6" }, { teks: "7" }, { teks: "8" }, { teks: "9" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa kucing lucu di atas Zio?", gambarSoal: [SVG.kucing, SVG.kucing, SVG.kucing, SVG.kucing, SVG.kucing, SVG.kucing, SVG.kucing, SVG.kucing], opsi: [{ teks: "7" }, { teks: "8" }, { teks: "9" }, { teks: "10" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Hitung ikan berenang di atas ada berapa?", gambarSoal: [SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan, SVG.ikan], opsi: [{ teks: "7" }, { teks: "8" }, { teks: "9" }, { teks: "10" }], jawabanBenar: 2 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa bintang emas di atas? Hitung pelan-pelan ya!", gambarSoal: [SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang, SVG.bintang], opsi: [{ teks: "8" }, { teks: "9" }, { teks: "10" }, { teks: "11" }], jawabanBenar: 2 },
+      { kategori: "➕ Tambah-tambahan", teks: "1 apel ditambah 1 apel lagi jadi berapa apel Zio?", gambarSoal: [SVG.apel, SVG.apel], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "4" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "2 jeruk ditambah 1 jeruk lagi jadi berapa jeruk?", gambarSoal: [SVG.jeruk, SVG.jeruk, SVG.jeruk], opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "5" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "2 mobil ditambah 2 mobil lagi jadi berapa mobil?", gambarSoal: [SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil], opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "3 stroberi ditambah 2 stroberi lagi jadi berapa?", gambarSoal: [SVG.stroberi, SVG.stroberi, SVG.stroberi, SVG.stroberi, SVG.stroberi], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "3 pisang ditambah 3 pisang lagi jadi berapa pisang?", gambarSoal: [SVG.pisang, SVG.pisang, SVG.pisang, SVG.pisang, SVG.pisang, SVG.pisang], opsi: [{ teks: "5" }, { teks: "6" }, { teks: "7" }, { teks: "8" }], jawabanBenar: 1 },
+      { kategori: "🔢 Urutan Angka", teks: "Setelah angka 1, 2, 3, angka berapa ya Zio?", gambarSoal: [SVG.tanya], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 0 },
+      { kategori: "🔢 Urutan Angka", teks: "Setelah angka 4, 5, 6, angka berapa berikutnya?", gambarSoal: [SVG.tanya], opsi: [{ teks: "5" }, { teks: "7" }, { teks: "8" }, { teks: "9" }], jawabanBenar: 1 },
+      { kategori: "🔢 Urutan Angka", teks: "Setelah angka 7, 8, 9, angka berapa ya Zio?", gambarSoal: [SVG.tanya], opsi: [{ teks: "8" }, { teks: "9" }, { teks: "10" }, { teks: "12" }], jawabanBenar: 2 },
+      { kategori: "🔢 Tebak Angka", teks: "Yang manakah angka LIMA?", gambarSoal: [SVG.tanya], opsi: [{ teks: "2" }, { teks: "5" }, { teks: "8" }, { teks: "9" }], jawabanBenar: 1 },
+      { kategori: "🔢 Tebak Angka", teks: "Yang manakah angka DELAPAN?", gambarSoal: [SVG.tanya], opsi: [{ teks: "3" }, { teks: "6" }, { teks: "8" }, { teks: "10" }], jawabanBenar: 2 },
+      { kategori: "🔢 Tebak Angka", teks: "Yang manakah angka SEPULUH?", gambarSoal: [SVG.tanya], opsi: [{ teks: "10" }, { teks: "11" }, { teks: "12" }, { teks: "20" }], jawabanBenar: 0 },
+      { kategori: "🔢 Tebak Angka", teks: "Yang manakah angka TIGA?", gambarSoal: [SVG.tanya], opsi: [{ teks: "1" }, { teks: "3" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "🔢 Tebak Angka", teks: "Yang manakah angka TUJUH?", gambarSoal: [SVG.tanya], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "7" }, { teks: "9" }], jawabanBenar: 2 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa kelinci imut di atas Zio?", gambarSoal: [SVG.kelinci, SVG.kelinci, SVG.kelinci], opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "5" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Hitung buah anggur ungu di atas ada berapa?", gambarSoal: [SVG.anggur, SVG.anggur, SVG.anggur, SVG.anggur], opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Ada berapa potongan semangka segar di atas?", gambarSoal: [SVG.semangka, SVG.semangka, SVG.semangka, SVG.semangka, SVG.semangka], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Hitung matahari cerah di atas ada berapa?", gambarSoal: [SVG.matahari, SVG.matahari], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "4" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "4 bola ditambah 1 bola lagi jadi berapa bola?", gambarSoal: [SVG.bola, SVG.bola, SVG.bola, SVG.bola, SVG.bola], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "➕ Tambah-tambahan", teks: "5 apel ditambah 2 apel lagi jadi berapa apel?", gambarSoal: [SVG.apel, SVG.apel, SVG.apel, SVG.apel, SVG.apel, SVG.apel, SVG.apel], opsi: [{ teks: "6" }, { teks: "7" }, { teks: "8" }, { teks: "9" }], jawabanBenar: 1 },
+      { kategori: "🔢 Berhitung", teks: "Soal terakhir Matematika! Ada berapa gajah besar di atas?", gambarSoal: [SVG.gajah, SVG.gajah, SVG.gajah, SVG.gajah], opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }], jawabanBenar: 1 }
     ],
-    IPA: [
-      {
-        kategori: "🔤 Tebak Huruf",
-        teks: "Hewan apa ini? Gajah! Huruf depan kata GAJAH adalah huruf apa ya?",
-        audioMp3: "audio/ipa_1.mp3",
-        gambarSoal: [SVG.gajah],
-        opsi: [{ teks: "B" }, { teks: "G" }, { teks: "K" }, { teks: "M" }],
-        jawabanBenar: 1
-      },
-      {
-        kategori: "🎨 Tebak Warna",
-        teks: "Buah pisang ini warnanya apa ya Zio? Ayo pencet warna yang sama!",
-        audioMp3: "audio/ipa_2.mp3",
-        gambarSoal: [SVG.pisang],
-        opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Hijau", warna: "#4caf50" }],
-        jawabanBenar: 2
-      },
-      {
-        kategori: "🔤 Tebak Huruf",
-        teks: "Raja hutan yang gagah! Huruf depan kata SINGA adalah huruf apa?",
-        audioMp3: "audio/ipa_3.mp3",
-        gambarSoal: [SVG.singa],
-        opsi: [{ teks: "A" }, { teks: "R" }, { teks: "S" }, { teks: "T" }],
-        jawabanBenar: 2
-      },
-      {
-        kategori: "🎨 Tebak Warna",
-        teks: "Buah stroberi manis ini warnanya apa ya Zio?",
-        audioMp3: "audio/ipa_4.mp3",
-        gambarSoal: [SVG.stroberi],
-        opsi: [{ teks: "Merah", warna: "#e91e63" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Hitam", warna: "#212121" }],
-        jawabanBenar: 0
-      }
+      IPA: [
+      { kategori: "🔤 Tebak Huruf", teks: "Hewan apa ini? Gajah! Huruf depan kata GAJAH adalah huruf apa ya?", gambarSoal: [SVG.gajah], opsi: [{ teks: "B" }, { teks: "G" }, { teks: "K" }, { teks: "M" }], jawabanBenar: 1 },
+      { kategori: "🎨 Tebak Warna", teks: "Buah pisang ini warnanya apa ya Zio? Ayo pencet warna yang sama!", gambarSoal: [SVG.pisang], opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Hijau", warna: "#4caf50" }], jawabanBenar: 2 },
+      { kategori: "🔤 Tebak Huruf", teks: "Raja hutan yang gagah! Huruf depan kata SINGA adalah huruf apa?", gambarSoal: [SVG.singa], opsi: [{ teks: "A" }, { teks: "R" }, { teks: "S" }, { teks: "T" }], jawabanBenar: 2 },
+      { kategori: "🎨 Tebak Warna", teks: "Buah apel segar ini warnanya apa ya Zio?", gambarSoal: [SVG.apel], opsi: [{ teks: "Merah", warna: "#ff3b30" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Hitam", warna: "#212121" }], jawabanBenar: 0 },
+      { kategori: "🔤 Tebak Huruf", teks: "Ini buah Apel! Huruf depan kata APEL adalah huruf apa?", gambarSoal: [SVG.apel], opsi: [{ teks: "A" }, { teks: "I" }, { teks: "U" }, { teks: "O" }], jawabanBenar: 0 },
+      { kategori: "🎨 Tebak Warna", teks: "Mobil keren ini warnanya apa ya Zio?", gambarSoal: [SVG.mobil], opsi: [{ teks: "Hijau", warna: "#4caf50" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Ungu", warna: "#9c27b0" }], jawabanBenar: 1 },
+      { kategori: "🔤 Tebak Huruf", teks: "Hewan lucu mengeong! Huruf depan kata KUCING adalah huruf apa?", gambarSoal: [SVG.kucing], opsi: [{ teks: "C" }, { teks: "J" }, { teks: "K" }, { teks: "L" }], jawabanBenar: 2 },
+      { kategori: "🎨 Tebak Warna", teks: "Buah anggur manis ini warnanya apa ya Zio?", gambarSoal: [SVG.anggur], opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Ungu", warna: "#9c27b0" }, { teks: "Hijau", warna: "#4caf50" }, { teks: "Biru", warna: "#2196f3" }], jawabanBenar: 1 },
+      { kategori: "🔤 Tebak Huruf", teks: "Berenang di air! Huruf depan kata IKAN adalah huruf apa?", gambarSoal: [SVG.ikan], opsi: [{ teks: "A" }, { teks: "E" }, { teks: "I" }, { teks: "O" }], jawabanBenar: 2 },
+      { kategori: "🎨 Tebak Warna", teks: "Buah jeruk segar ini warnanya apa ya Zio?", gambarSoal: [SVG.jeruk], opsi: [{ teks: "Oranye", warna: "#ff9800" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Hitam", warna: "#212121" }, { teks: "Putih", warna: "#ffffff" }], jawabanBenar: 0 },
+      { kategori: "🔤 Tebak Huruf", teks: "Terbang tinggi di langit! Huruf depan kata BURUNG adalah huruf apa?", gambarSoal: [SVG.burung], opsi: [{ teks: "B" }, { teks: "D" }, { teks: "P" }, { teks: "R" }], jawabanBenar: 0 },
+      { kategori: "🦁 Tebak Hewan", teks: "Hewan mana yang punya belalai panjang dan telinga lebar?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Singa", svg: SVG.singa }, { teks: "Gajah", svg: SVG.gajah }, { teks: "Kucing", svg: SVG.kucing }, { teks: "Ikan", svg: SVG.ikan }], jawabanBenar: 1 },
+      { kategori: "🍎 Tebak Buah", teks: "Buah mana yang kulitnya hijau dan dalamnya merah berbiji?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Pisang", svg: SVG.pisang }, { teks: "Jeruk", svg: SVG.jeruk }, { teks: "Semangka", svg: SVG.semangka }, { teks: "Anggur", svg: SVG.anggur }], jawabanBenar: 2 },
+      { kategori: "🔤 Tebak Huruf", teks: "Telinganya panjang suka melompat! Huruf depan kata KELINCI adalah?", gambarSoal: [SVG.kelinci], opsi: [{ teks: "G" }, { teks: "K" }, { teks: "M" }, { teks: "N" }], jawabanBenar: 1 },
+      { kategori: "🎨 Tebak Warna", teks: "Ayo pencet kotak warna HIJAU seperti daun!", gambarSoal: [SVG.tanya], opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Hijau", warna: "#4caf50" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Ungu", warna: "#9c27b0" }], jawabanBenar: 1 },
+      { kategori: "🦁 Tebak Hewan", teks: "Hewan mana yang hidup dan berenang di dalam air?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Anjing", svg: SVG.anjing }, { teks: "Kelinci", svg: SVG.kelinci }, { teks: "Ikan", svg: SVG.ikan }, { teks: "Singa", svg: SVG.singa }], jawabanBenar: 2 },
+      { kategori: "🔤 Tebak Huruf", teks: "Bersinar hangat di pagi hari! Huruf depan kata MATAHARI adalah?", gambarSoal: [SVG.matahari], opsi: [{ teks: "M" }, { teks: "N" }, { teks: "S" }, { teks: "W" }], jawabanBenar: 0 },
+      { kategori: "🍎 Tebak Buah", teks: "Buah mana yang disukai monyet dan berwarna kuning?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Apel", svg: SVG.apel }, { teks: "Pisang", svg: SVG.pisang }, { teks: "Stroberi", svg: SVG.stroberi }, { teks: "Anggur", svg: SVG.anggur }], jawabanBenar: 1 },
+      { kategori: "🔤 Tebak Huruf", teks: "Setelah huruf A, B, C, huruf apa selanjutnya Zio?", gambarSoal: [SVG.tanya], opsi: [{ teks: "D" }, { teks: "E" }, { teks: "F" }, { teks: "G" }], jawabanBenar: 0 },
+      { kategori: "🔤 Tebak Huruf", teks: "Setelah huruf E, F, G, huruf apa selanjutnya Zio?", gambarSoal: [SVG.tanya], opsi: [{ teks: "H" }, { teks: "I" }, { teks: "J" }, { teks: "K" }], jawabanBenar: 0 },
+      { kategori: "🎨 Tebak Warna", teks: "Ayo pencet kotak warna HITAM!", gambarSoal: [SVG.tanya], opsi: [{ teks: "Putih", warna: "#ffffff" }, { teks: "Hitam", warna: "#212121" }, { teks: "Merah", warna: "#f44336" }, { teks: "Biru", warna: "#2196f3" }], jawabanBenar: 1 },
+      { kategori: "🦁 Tebak Hewan", teks: "Hewan mana yang suaranya mengaum keras di hutan?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Burung", svg: SVG.burung }, { teks: "Kelinci", svg: SVG.kelinci }, { teks: "Singa", svg: SVG.singa }, { teks: "Ikan", svg: SVG.ikan }], jawabanBenar: 2 },
+      { kategori: "🔤 Tebak Huruf", teks: "Huruf depan kata MOBIL adalah huruf apa ya Zio?", gambarSoal: [SVG.mobil], opsi: [{ teks: "B" }, { teks: "M" }, { teks: "N" }, { teks: "P" }], jawabanBenar: 1 },
+      { kategori: "🔤 Tebak Huruf", teks: "Huruf depan kata BOLA adalah huruf apa ya Zio?", gambarSoal: [SVG.bola], opsi: [{ teks: "B" }, { teks: "D" }, { teks: "G" }, { teks: "O" }], jawabanBenar: 0 },
+      { kategori: "🎨 Tebak Warna", teks: "Ayo pencet kotak warna MERAH!", gambarSoal: [SVG.tanya], opsi: [{ teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Merah", warna: "#f44336" }, { teks: "Hijau", warna: "#4caf50" }], jawabanBenar: 2 },
+      { kategori: "🦁 Tebak Hewan", teks: "Hewan mana yang suaranya guk-guk?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Kucing", svg: SVG.kucing }, { teks: "Anjing", svg: SVG.anjing }, { teks: "Gajah", svg: SVG.gajah }, { teks: "Burung", svg: SVG.burung }], jawabanBenar: 1 },
+      { kategori: "🔤 Tebak Huruf", teks: "Huruf depan kata JERUK adalah huruf apa ya?", gambarSoal: [SVG.jeruk], opsi: [{ teks: "C" }, { teks: "G" }, { teks: "J" }, { teks: "Y" }], jawabanBenar: 2 },
+      { kategori: "🔤 Tebak Huruf", teks: "Huruf depan kata PISANG adalah huruf apa ya?", gambarSoal: [SVG.pisang], opsi: [{ teks: "B" }, { teks: "F" }, { teks: "P" }, { teks: "S" }], jawabanBenar: 2 },
+      { kategori: "🎨 Tebak Warna", teks: "Ayo pencet kotak warna BIRU seperti langit!", gambarSoal: [SVG.tanya], opsi: [{ teks: "Biru", warna: "#2196f3" }, { teks: "Oranye", warna: "#ff9800" }, { teks: "Ungu", warna: "#9c27b0" }, { teks: "Merah", warna: "#f44336" }], jawabanBenar: 0 },
+      { kategori: "🦁 Tebak Hewan", teks: "Soal terakhir Sains! Hewan mana yang suka makan wortel?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Ikan", svg: SVG.ikan }, { teks: "Singa", svg: SVG.singa }, { teks: "Kelinci", svg: SVG.kelinci }, { teks: "Burung", svg: SVG.burung }], jawabanBenar: 2 }
     ],
-    ING: [
-      {
-        kategori: "🇬🇧 Bahasa Inggris",
-        teks: "Which one is a CAT? Yang manakah gambar KUCING?",
-        audioMp3: "audio/ing_1.mp3",
-        gambarSoal: [SVG.tanya],
-        opsi: [
-          { teks: "Dog", svg: SVG.anjing },
-          { teks: "Cat", svg: SVG.kucing },
-          { teks: "Apple", svg: SVG.apel },
-          { teks: "Fish", svg: SVG.ikan }
-        ],
-        jawabanBenar: 1
-      },
-      {
-        kategori: "🇬🇧 Bahasa Inggris",
-        teks: "Which one is a DOG? Yang manakah gambar ANJING?",
-        audioMp3: "audio/ing_2.mp3",
-        gambarSoal: [SVG.tanya],
-        opsi: [
-          { teks: "Dog", svg: SVG.anjing },
-          { teks: "Bird", svg: SVG.burung },
-          { teks: "Lion", svg: SVG.singa },
-          { teks: "Cat", svg: SVG.kucing }
-        ],
-        jawabanBenar: 0
-      },
-      {
-        kategori: "🇬🇧 Bahasa Inggris",
-        teks: "Which one is a FISH? Yang manakah gambar IKAN?",
-        audioMp3: "audio/ing_3.mp3",
-        gambarSoal: [SVG.tanya],
-        opsi: [
-          { teks: "Banana", svg: SVG.pisang },
-          { teks: "Elephant", svg: SVG.gajah },
-          { teks: "Fish", svg: SVG.ikan },
-          { teks: "Car", svg: SVG.mobil }
-        ],
-        jawabanBenar: 2
-      },
-      {
-        kategori: "🇬🇧 Bahasa Inggris",
-        teks: "Which one is a BIRD? Yang manakah gambar BURUNG?",
-        audioMp3: "audio/ing_4.mp3",
-        gambarSoal: [SVG.tanya],
-        opsi: [
-          { teks: "Cat", svg: SVG.kucing },
-          { teks: "Bird", svg: SVG.burung },
-          { teks: "Fish", svg: SVG.ikan },
-          { teks: "Dog", svg: SVG.anjing }
-        ],
-        jawabanBenar: 1
-      }
+      ING: [
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a CAT? Yang manakah gambar KUCING?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Dog", svg: SVG.anjing }, { teks: "Cat", svg: SVG.kucing }, { teks: "Apple", svg: SVG.apel }, { teks: "Fish", svg: SVG.ikan }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a DOG? Yang manakah gambar ANJING?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Dog", svg: SVG.anjing }, { teks: "Bird", svg: SVG.burung }, { teks: "Lion", svg: SVG.singa }, { teks: "Cat", svg: SVG.kucing }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a FISH? Yang manakah gambar IKAN?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Banana", svg: SVG.pisang }, { teks: "Elephant", svg: SVG.gajah }, { teks: "Fish", svg: SVG.ikan }, { teks: "Car", svg: SVG.mobil }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a BIRD? Yang manakah gambar BURUNG?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Cat", svg: SVG.kucing }, { teks: "Bird", svg: SVG.burung }, { teks: "Fish", svg: SVG.ikan }, { teks: "Dog", svg: SVG.anjing }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is an APPLE? Yang manakah gambar APEL?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Orange", svg: SVG.jeruk }, { teks: "Banana", svg: SVG.pisang }, { teks: "Apple", svg: SVG.apel }, { teks: "Grape", svg: SVG.anggur }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a BANANA? Yang manakah gambar PISANG?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Banana", svg: SVG.pisang }, { teks: "Apple", svg: SVG.apel }, { teks: "Orange", svg: SVG.jeruk }, { teks: "Star", svg: SVG.bintang }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a CAR? Yang manakah gambar MOBIL?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Ball", svg: SVG.bola }, { teks: "Car", svg: SVG.mobil }, { teks: "Sun", svg: SVG.matahari }, { teks: "Star", svg: SVG.bintang }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a BALL? Yang manakah gambar BOLA?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Car", svg: SVG.mobil }, { teks: "Star", svg: SVG.bintang }, { teks: "Ball", svg: SVG.bola }, { teks: "Apple", svg: SVG.apel }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a LION? Yang manakah gambar SINGA?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Lion", svg: SVG.singa }, { teks: "Elephant", svg: SVG.gajah }, { teks: "Rabbit", svg: SVG.kelinci }, { teks: "Cat", svg: SVG.kucing }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is an ELEPHANT? Yang manakah gambar GAJAH?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Rabbit", svg: SVG.kelinci }, { teks: "Elephant", svg: SVG.gajah }, { teks: "Lion", svg: SVG.singa }, { teks: "Dog", svg: SVG.anjing }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a RABBIT? Yang manakah gambar KELINCI?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Cat", svg: SVG.kucing }, { teks: "Bird", svg: SVG.burung }, { teks: "Rabbit", svg: SVG.kelinci }, { teks: "Fish", svg: SVG.ikan }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is a STAR? Yang manakah gambar BINTANG?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Sun", svg: SVG.matahari }, { teks: "Star", svg: SVG.bintang }, { teks: "Ball", svg: SVG.bola }, { teks: "Car", svg: SVG.mobil }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is the SUN? Yang manakah gambar MATAHARI?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Sun", svg: SVG.matahari }, { teks: "Star", svg: SVG.bintang }, { teks: "Orange", svg: SVG.jeruk }, { teks: "Apple", svg: SVG.apel }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is RED? Manakah warna MERAH?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Red", warna: "#f44336" }, { teks: "Blue", warna: "#2196f3" }, { teks: "Yellow", warna: "#ffeb3b" }, { teks: "Green", warna: "#4caf50" }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is BLUE? Manakah warna BIRU?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Green", warna: "#4caf50" }, { teks: "Blue", warna: "#2196f3" }, { teks: "Red", warna: "#f44336" }, { teks: "Yellow", warna: "#ffeb3b" }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is YELLOW? Manakah warna KUNING?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Red", warna: "#f44336" }, { teks: "Blue", warna: "#2196f3" }, { teks: "Yellow", warna: "#ffeb3b" }, { teks: "Black", warna: "#212121" }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is GREEN? Manakah warna HIJAU?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Yellow", warna: "#ffeb3b" }, { teks: "Red", warna: "#f44336" }, { teks: "Blue", warna: "#2196f3" }, { teks: "Green", warna: "#4caf50" }], jawabanBenar: 3 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is BLACK? Manakah warna HITAM?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Black", warna: "#212121" }, { teks: "White", warna: "#ffffff" }, { teks: "Blue", warna: "#2196f3" }, { teks: "Red", warna: "#f44336" }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is ONE? Angka berapakah ONE?", gambarSoal: [SVG.apel], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "4" }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is TWO? Angka berapakah TWO?", gambarSoal: [SVG.apel, SVG.apel], opsi: [{ teks: "1" }, { teks: "2" }, { teks: "3" }, { teks: "5" }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is THREE? Angka berapakah THREE?", gambarSoal: [SVG.bintang, SVG.bintang, SVG.bintang], opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "6" }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is FOUR? Angka berapakah FOUR?", gambarSoal: [SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil], opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "7" }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is FIVE? Angka berapakah FIVE?", gambarSoal: [SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk], opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "8" }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is an ORANGE? Yang manakah buah JERUK?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Apple", svg: SVG.apel }, { teks: "Orange", svg: SVG.jeruk }, { teks: "Banana", svg: SVG.pisang }, { teks: "Grape", svg: SVG.anggur }], jawabanBenar: 1 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is GRAPE? Yang manakah buah ANGGUR?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Grape", svg: SVG.anggur }, { teks: "Apple", svg: SVG.apel }, { teks: "Orange", svg: SVG.jeruk }, { teks: "Watermelon", svg: SVG.semangka }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is WATERMELON? Yang manakah buah SEMANGKA?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Banana", svg: SVG.pisang }, { teks: "Strawberry", svg: SVG.stroberi }, { teks: "Watermelon", svg: SVG.semangka }, { teks: "Apple", svg: SVG.apel }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which one is STRAWBERRY? Yang manakah buah STROBERI?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Strawberry", svg: SVG.stroberi }, { teks: "Orange", svg: SVG.jeruk }, { teks: "Grape", svg: SVG.anggur }, { teks: "Banana", svg: SVG.pisang }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "What number is TEN? Angka berapakah TEN?", gambarSoal: [SVG.tanya], opsi: [{ teks: "5" }, { teks: "8" }, { teks: "10" }, { teks: "12" }], jawabanBenar: 2 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Which color is PURPLE? Manakah warna UNGU?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Purple", warna: "#9c27b0" }, { teks: "Green", warna: "#4caf50" }, { teks: "Yellow", warna: "#ffeb3b" }, { teks: "Blue", warna: "#2196f3" }], jawabanBenar: 0 },
+      { kategori: "🇬🇧 Bahasa Inggris", teks: "Good job Zio! Which one is a HAPPY CAT? Mana gambar KUCING?", gambarSoal: [SVG.tanya], opsi: [{ teks: "Dog", svg: SVG.anjing }, { teks: "Cat", svg: SVG.kucing }, { teks: "Lion", svg: SVG.singa }, { teks: "Bird", svg: SVG.burung }], jawabanBenar: 1 }
     ]
   };
     let daftarSoal = [], indeksSoal = 0, audioAktif = null, sudahDijawab = false;
@@ -238,27 +218,46 @@
     putarAudioSoal();
   }
 
+  function pilihSuaraNatural(bahasa) {
+    const daftarSuara = window.speechSynthesis.getVoices();
+    const suaraCocok = daftarSuara.filter(v => v.lang.includes(bahasa));
+    return suaraCocok.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Damayanti') || v.name.includes('Google')) || suaraCocok[0];
+  }
+
+  function bicaraNatural(teks) {
+    window.speechSynthesis.cancel();
+    if (daftarSoal[indeksSoal] && daftarSoal[indeksSoal].kategori.includes('Inggris') && teks.includes('? ')) {
+      const bagian = teks.split('? ');
+      const uInggris = new SpeechSynthesisUtterance(bagian[0] + '?');
+      uInggris.lang = 'en-US'; uInggris.voice = pilihSuaraNatural('en'); uInggris.rate = 0.85; uInggris.pitch = 1.1;
+
+      const uIndo = new SpeechSynthesisUtterance('Artinya... ' + bagian[1]);
+      uIndo.lang = 'id-ID'; uIndo.voice = pilihSuaraNatural('id'); uIndo.rate = 0.95; uIndo.pitch = 1.15;
+
+      window.speechSynthesis.speak(uInggris);
+      window.speechSynthesis.speak(uIndo);
+    } else {
+      const ucapan = new SpeechSynthesisUtterance(teks);
+      ucapan.lang = 'id-ID'; ucapan.voice = pilihSuaraNatural('id'); ucapan.rate = 0.95; ucapan.pitch = 1.15;
+      window.speechSynthesis.speak(ucapan);
+    }
+  }
+
   function putarAudioSoal() {
     if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
     const data = daftarSoal[indeksSoal];
-    audioAktif = new Audio(data.audioMp3);
-    audioAktif.play().catch(() => {
-      window.speechSynthesis.cancel();
-      const ucapan = new SpeechSynthesisUtterance(data.teks);
-      ucapan.lang = 'id-ID'; ucapan.rate = 0.95; ucapan.pitch = 1.2;
-      window.speechSynthesis.speak(ucapan);
-    });
+    if (data.audioMp3) {
+      audioAktif = new Audio(data.audioMp3);
+      audioAktif.play().catch(() => bicaraNatural(data.teks));
+    } else {
+      bicaraNatural(data.teks);
+    }
   }
 
   function putarRespon(fileMp3, teksCadangan) {
     if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
     audioAktif = new Audio(fileMp3);
-    audioAktif.play().catch(() => {
-      window.speechSynthesis.cancel();
-      const ucapan = new SpeechSynthesisUtterance(teksCadangan);
-      ucapan.lang = 'id-ID'; ucapan.rate = 1.0; ucapan.pitch = 1.25;
-      window.speechSynthesis.speak(ucapan);
-    });
+    audioAktif.play().catch(() => bicaraNatural(teksCadangan));
   }
 
   function cekJawaban(pilihanIdx, tombolDipilih) {
@@ -281,10 +280,12 @@
     if (indeksSoal < daftarSoal.length) { tampilkanSoal(); }
     else {
       if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 100 });
-      alert("🎉 Hebat Sekali Zio! Semua soal di pelajaran ini selesai!");
+      alert("🎉 Hebat Sekali Zio! Semua 30 soal di pelajaran ini selesai!");
       kembaliKeMenu();
     }
   }
+
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 </script>
 </body>
 </html>
