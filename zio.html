@@ -10,37 +10,32 @@
     body { background: #e0f7fa; text-align: center; padding: 15px; margin: 0; color: #333; }
     .card { background: white; max-width: 480px; margin: 10px auto; padding: 20px; border-radius: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
     .hidden { display: none !important; }
-    
-    /* Tombol Menu Pelajaran */
     .btn-mapel { display: block; width: 100%; padding: 16px; margin: 12px 0; font-size: 19px; font-weight: bold; color: white; border: none; border-radius: 18px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
     .btn-mapel:active { transform: translateY(4px); box-shadow: none; }
     .bg-mtk { background: #118ab2; }
     .bg-ipa { background: #06d6a0; color: #073b4c; }
     .bg-ing { background: #ff9f1c; }
     .btn-kembali { background: #ad85bd; color: white; border: none; border-radius: 15px; padding: 12px; width: 100%; font-size: 15px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #7b588a; }
-
-    /* Area Kuis */
     .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
     .badge { background: #ffecb3; color: #ff8f00; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; }
     .btn-suara { background: #ff7043; color: white; border: none; border-radius: 50px; padding: 12px 24px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #d84315; margin-bottom: 15px; }
     .btn-suara:active { transform: translateY(4px); box-shadow: none; }
-    .gambar-soal-box { background: #f1f8e9; border-radius: 20px; padding: 15px; margin-bottom: 15px; min-height: 140px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .gambar-soal-box img { width: 85px; height: 85px; object-fit: contain; animation: membal 2s infinite; }
+    .gambar-soal-box { background: #f1f8e9; border-radius: 20px; padding: 15px; margin-bottom: 15px; min-height: 130px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .gambar-soal-box svg { width: 80px; height: 80px; animation: membal 2s infinite; }
     .teks-soal { font-size: 20px; font-weight: bold; color: #118ab2; margin: 10px 0 20px; line-height: 1.4; }
     .grid-opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .btn-opsi { background: #fff; border: 3px solid #81d4fa; border-radius: 20px; padding: 15px 10px; font-size: 22px; font-weight: bold; color: #0277bd; cursor: pointer; box-shadow: 0 5px 0 #81d4fa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-    .btn-opsi img { width: 65px; height: 65px; object-fit: contain; }
+    .btn-opsi svg { width: 65px; height: 65px; }
     .btn-opsi:active { transform: translateY(4px); box-shadow: none; }
     .btn-opsi.benar { background: #c8e6c9; border-color: #4caf50; box-shadow: 0 5px 0 #4caf50; color: #2e7d32; }
     .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 5px 0 #e53935; color: #c62828; }
     .kotak-warna { width: 60px; height: 60px; border-radius: 15px; border: 2px solid #ddd; }
-    .btn-lanjut { background: #4caf50; color: white; border: none; border-radius: 15px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 5px 0 #2e7d32; display: none; }
+    .btn-lanjut { background: #4caf50; color: white; border: none; border-radius: 15px; padding: 16px; width: 100%; font-size: 19px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 5px 0 #2e7d32; display: none; }
     @keyframes membal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   </style>
 </head>
 <body>
 
-<!-- MENU 3 PELAJARAN ZIO -->
 <div class="card" id="menu-mapel">
   <h1 style="color:#ff6b6b; margin-bottom:5px;">👶 Zio (Level TK)</h1>
   <p style="font-size:17px; color:#555;">Pilih pelajaran seru hari ini:</p>
@@ -50,11 +45,10 @@
   <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Ganti Profil (Zio / Eca)</button>
 </div>
 
-<!-- AREA KUIS INTERAKTIF -->
 <div class="card hidden" id="layar-kuis">
   <div class="header-kuis">
     <span class="badge" id="kategori-soal">Kategori</span>
-    <span class="badge" id="nomor-soal">1 / 2</span>
+    <span class="badge" id="nomor-soal">1 / 4</span>
   </div>
   <button class="btn-suara" onclick="putarAudioSoal()">🔊 Dengarkan Soal</button>
   <div class="gambar-soal-box" id="wadah-gambar"></div>
@@ -63,17 +57,54 @@
   <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
   <button class="btn-kembali" onclick="kembaliKeMenu()">⬅️ Pilih Pelajaran Lain</button>
 </div>
-
 <script>
-  // DATABASE SOAL PER PELAJARAN
-  const dbZio = {
+  const SVG = {
+    apel: `<svg viewBox="0 0 100 100"><path d="M50 28 C35 18, 12 28, 15 55 C18 82, 40 92, 50 86 C60 92, 82 82, 85 55 C88 28, 65 18, 50 28 Z" fill="#ff3b30"/><path d="M50 28 Q52 10 62 8" stroke="#6d4c41" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 18 Q70 8 75 22 Q60 28 52 18 Z" fill="#4caf50"/><ellipse cx="32" cy="45" rx="5" ry="10" fill="#ff8a80" transform="rotate(-20 32 45)"/></svg>`,
+    pisang: `<svg viewBox="0 0 100 100"><path d="M20 75 Q55 95 85 30 Q88 22 80 20 Q60 65 18 65 Q12 68 20 75 Z" fill="#ffeb3b" stroke="#fbc02d" stroke-width="3"/><path d="M80 20 L84 14" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/></svg>`,
+    jeruk: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#ff9800"/><path d="M50 20 Q58 8 68 15 Q58 24 50 20 Z" fill="#4caf50"/><circle cx="38" cy="44" r="3" fill="#ffe0b2"/><circle cx="62" cy="60" r="3" fill="#ffe0b2"/></svg>`,
+    stroberi: `<svg viewBox="0 0 100 100"><path d="M25 35 Q50 25 75 35 Q80 65 50 90 Q20 65 25 35 Z" fill="#e91e63"/><path d="M30 35 L50 20 L70 35 L50 42 Z" fill="#4caf50"/><circle cx="42" cy="50" r="2.5" fill="#fff"/><circle cx="58" cy="50" r="2.5" fill="#fff"/><circle cx="50" cy="68" r="2.5" fill="#fff"/></svg>`,
+    bintang: `<svg viewBox="0 0 100 100"><polygon points="50,10 62,38 92,40 69,60 76,90 50,74 24,90 31,60 8,40 38,38" fill="#ffc107" stroke="#ffa000" stroke-width="3"/></svg>`,
+    mobil: `<svg viewBox="0 0 100 100"><path d="M20 55 L30 35 L70 35 L80 55 L90 58 L90 75 L10 75 L10 58 Z" fill="#2196f3"/><rect x="34" y="40" width="14" height="13" fill="#bbdefb"/><rect x="52" y="40" width="14" height="13" fill="#bbdefb"/><circle cx="28" cy="75" r="11" fill="#333"/><circle cx="72" cy="75" r="11" fill="#333"/></svg>`,
+    gajah: `<svg viewBox="0 0 100 100"><circle cx="22" cy="48" r="18" fill="#90a4ae"/><circle cx="78" cy="48" r="18" fill="#90a4ae"/><circle cx="50" cy="50" r="28" fill="#b0bec5"/><path d="M44 58 Q44 88 60 85 Q66 84 62 76 Q54 78 54 58" fill="#b0bec5"/><circle cx="40" cy="45" r="4" fill="#263238"/><circle cx="60" cy="45" r="4" fill="#263238"/></svg>`,
+    singa: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#e65100"/><circle cx="50" cy="52" r="26" fill="#ffb74d"/><circle cx="40" cy="48" r="4" fill="#212121"/><circle cx="60" cy="48" r="4" fill="#212121"/><polygon points="46,56 54,56 50,61" fill="#5d4037"/></svg>`,
+    kucing: `<svg viewBox="0 0 100 100"><polygon points="20,40 30,12 48,30" fill="#ffb74d"/><polygon points="80,40 70,12 52,30" fill="#ffb74d"/><circle cx="50" cy="55" r="32" fill="#ffa726"/><circle cx="38" cy="50" r="4.5" fill="#212121"/><circle cx="62" cy="50" r="4.5" fill="#212121"/><polygon points="46,58 54,58 50,63" fill="#ff7043"/><path d="M42 66 Q50 73 58 66" stroke="#212121" stroke-width="3" fill="none"/></svg>`,
+    anjing: `<svg viewBox="0 0 100 100"><ellipse cx="22" cy="52" rx="12" ry="24" fill="#6d4c41" transform="rotate(15 22 52)"/><ellipse cx="78" cy="52" rx="12" ry="24" fill="#6d4c41" transform="rotate(-15 78 52)"/><circle cx="50" cy="52" r="30" fill="#a1887f"/><circle cx="38" cy="46" r="4.5" fill="#212121"/><circle cx="62" cy="46" r="4.5" fill="#212121"/><ellipse cx="50" cy="58" rx="7" ry="5" fill="#212121"/></svg>`,
+    ikan: `<svg viewBox="0 0 100 100"><polygon points="75,50 95,30 95,70" fill="#ff7043"/><ellipse cx="45" cy="50" rx="35" ry="22" fill="#29b6f6"/><circle cx="25" cy="45" r="4" fill="#212121"/><path d="M45 35 Q55 50 45 65" stroke="#0288d1" stroke-width="3" fill="none"/></svg>`,
+    burung: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="28" fill="#ffee58"/><polygon points="75,50 92,55 75,60" fill="#ff7043"/><circle cx="60" cy="48" r="4" fill="#212121"/><path d="M35 55 Q48 45 52 60 Q40 65 35 55 Z" fill="#fdd835"/></svg>`,
+    tanya: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffca28"/><text x="50" y="68" font-size="55" font-weight="bold" text-anchor="middle" fill="#fff">?</text></svg>`
+  };
+    const dbZio = {
     MTK: [
       {
         kategori: "🔢 Berhitung",
         teks: "Halo Zio! Coba hitung, ada berapa banyak buah apel di atas?",
         audioMp3: "audio/mtk_1.mp3",
-        gambarSoal: ["https://flaticon.com", "https://flaticon.com", "https://flaticon.com", "https://flaticon.com"],
+        gambarSoal: [SVG.apel, SVG.apel, SVG.apel, SVG.apel],
         opsi: [{ teks: "3" }, { teks: "4" }, { teks: "5" }, { teks: "6" }],
+        jawabanBenar: 1
+      },
+      {
+        kategori: "🔢 Berhitung",
+        teks: "Wah ada bintang bersinar! Ada berapa jumlah bintangnya Zio?",
+        audioMp3: "audio/mtk_2.mp3",
+        gambarSoal: [SVG.bintang, SVG.bintang, SVG.bintang],
+        opsi: [{ teks: "2" }, { teks: "3" }, { teks: "4" }, { teks: "5" }],
+        jawabanBenar: 1
+      },
+      {
+        kategori: "🔢 Berhitung",
+        teks: "Hitung mobil biru di atas! Ada berapa banyak mobilnya?",
+        audioMp3: "audio/mtk_3.mp3",
+        gambarSoal: [SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil, SVG.mobil],
+        opsi: [{ teks: "4" }, { teks: "5" }, { teks: "6" }, { teks: "7" }],
+        jawabanBenar: 1
+      },
+      {
+        kategori: "🔢 Berhitung",
+        teks: "Ada berapa buah jeruk segar di atas? Ayo dihitung pelan-pelan!",
+        audioMp3: "audio/mtk_4.mp3",
+        gambarSoal: [SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk, SVG.jeruk],
+        opsi: [{ teks: "5" }, { teks: "6" }, { teks: "7" }, { teks: "8" }],
         jawabanBenar: 1
       }
     ],
@@ -82,7 +113,7 @@
         kategori: "🔤 Tebak Huruf",
         teks: "Hewan apa ini? Gajah! Huruf depan kata GAJAH adalah huruf apa ya?",
         audioMp3: "audio/ipa_1.mp3",
-        gambarSoal: ["https://flaticon.com"],
+        gambarSoal: [SVG.gajah],
         opsi: [{ teks: "B" }, { teks: "G" }, { teks: "K" }, { teks: "M" }],
         jawabanBenar: 1
       },
@@ -90,9 +121,25 @@
         kategori: "🎨 Tebak Warna",
         teks: "Buah pisang ini warnanya apa ya Zio? Ayo pencet warna yang sama!",
         audioMp3: "audio/ipa_2.mp3",
-        gambarSoal: ["https://flaticon.com"],
+        gambarSoal: [SVG.pisang],
         opsi: [{ teks: "Merah", warna: "#f44336" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Hijau", warna: "#4caf50" }],
         jawabanBenar: 2
+      },
+      {
+        kategori: "🔤 Tebak Huruf",
+        teks: "Raja hutan yang gagah! Huruf depan kata SINGA adalah huruf apa?",
+        audioMp3: "audio/ipa_3.mp3",
+        gambarSoal: [SVG.singa],
+        opsi: [{ teks: "A" }, { teks: "R" }, { teks: "S" }, { teks: "T" }],
+        jawabanBenar: 2
+      },
+      {
+        kategori: "🎨 Tebak Warna",
+        teks: "Buah stroberi manis ini warnanya apa ya Zio?",
+        audioMp3: "audio/ipa_4.mp3",
+        gambarSoal: [SVG.stroberi],
+        opsi: [{ teks: "Merah", warna: "#e91e63" }, { teks: "Kuning", warna: "#ffeb3b" }, { teks: "Biru", warna: "#2196f3" }, { teks: "Hitam", warna: "#212121" }],
+        jawabanBenar: 0
       }
     ],
     ING: [
@@ -100,19 +147,57 @@
         kategori: "🇬🇧 Bahasa Inggris",
         teks: "Which one is a CAT? Yang manakah gambar KUCING?",
         audioMp3: "audio/ing_1.mp3",
-        gambarSoal: ["https://flaticon.com"],
+        gambarSoal: [SVG.tanya],
         opsi: [
-          { teks: "Dog", img: "https://flaticon.com" },
-          { teks: "Cat", img: "https://flaticon.com" },
-          { teks: "Bird", img: "https://flaticon.com" },
-          { teks: "Fish", img: "https://flaticon.com" }
+          { teks: "Dog", svg: SVG.anjing },
+          { teks: "Cat", svg: SVG.kucing },
+          { teks: "Apple", svg: SVG.apel },
+          { teks: "Fish", svg: SVG.ikan }
+        ],
+        jawabanBenar: 1
+      },
+      {
+        kategori: "🇬🇧 Bahasa Inggris",
+        teks: "Which one is a DOG? Yang manakah gambar ANJING?",
+        audioMp3: "audio/ing_2.mp3",
+        gambarSoal: [SVG.tanya],
+        opsi: [
+          { teks: "Dog", svg: SVG.anjing },
+          { teks: "Bird", svg: SVG.burung },
+          { teks: "Lion", svg: SVG.singa },
+          { teks: "Cat", svg: SVG.kucing }
+        ],
+        jawabanBenar: 0
+      },
+      {
+        kategori: "🇬🇧 Bahasa Inggris",
+        teks: "Which one is a FISH? Yang manakah gambar IKAN?",
+        audioMp3: "audio/ing_3.mp3",
+        gambarSoal: [SVG.tanya],
+        opsi: [
+          { teks: "Banana", svg: SVG.pisang },
+          { teks: "Elephant", svg: SVG.gajah },
+          { teks: "Fish", svg: SVG.ikan },
+          { teks: "Car", svg: SVG.mobil }
+        ],
+        jawabanBenar: 2
+      },
+      {
+        kategori: "🇬🇧 Bahasa Inggris",
+        teks: "Which one is a BIRD? Yang manakah gambar BURUNG?",
+        audioMp3: "audio/ing_4.mp3",
+        gambarSoal: [SVG.tanya],
+        opsi: [
+          { teks: "Cat", svg: SVG.kucing },
+          { teks: "Bird", svg: SVG.burung },
+          { teks: "Fish", svg: SVG.ikan },
+          { teks: "Dog", svg: SVG.anjing }
         ],
         jawabanBenar: 1
       }
     ]
   };
-
-  let daftarSoal = [], indeksSoal = 0, audioAktif = null, sudahDijawab = false;
+    let daftarSoal = [], indeksSoal = 0, audioAktif = null, sudahDijawab = false;
 
   function mulaiKuis(mapel) {
     daftarSoal = dbZio[mapel];
@@ -138,14 +223,13 @@
     document.getElementById('teks-soal').innerText = data.teks;
 
     const wadahGambar = document.getElementById('wadah-gambar');
-    wadahGambar.innerHTML = '';
-    data.gambarSoal.forEach(url => { const img = document.createElement('img'); img.src = url; wadahGambar.appendChild(img); });
+    wadahGambar.innerHTML = data.gambarSoal.join('');
 
     const wadahOpsi = document.getElementById('wadah-opsi');
     wadahOpsi.innerHTML = '';
     data.opsi.forEach((item, idx) => {
       const btn = document.createElement('button'); btn.className = 'btn-opsi';
-      if (item.img) { const imgOpsi = document.createElement('img'); imgOpsi.src = item.img; btn.appendChild(imgOpsi); }
+      if (item.svg) { btn.innerHTML += item.svg; }
       if (item.warna) { const kotak = document.createElement('div'); kotak.className = 'kotak-warna'; kotak.style.backgroundColor = item.warna; btn.appendChild(kotak); }
       const spanTeks = document.createElement('span'); spanTeks.innerText = item.teks; btn.appendChild(spanTeks);
       btn.onclick = () => cekJawaban(idx, btn);
@@ -166,15 +250,28 @@
     });
   }
 
+  function putarRespon(fileMp3, teksCadangan) {
+    if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
+    audioAktif = new Audio(fileMp3);
+    audioAktif.play().catch(() => {
+      window.speechSynthesis.cancel();
+      const ucapan = new SpeechSynthesisUtterance(teksCadangan);
+      ucapan.lang = 'id-ID'; ucapan.rate = 1.0; ucapan.pitch = 1.25;
+      window.speechSynthesis.speak(ucapan);
+    });
+  }
+
   function cekJawaban(pilihanIdx, tombolDipilih) {
     if (sudahDijawab) return;
     if (pilihanIdx === daftarSoal[indeksSoal].jawabanBenar) {
       sudahDijawab = true;
       tombolDipilih.classList.add('benar');
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+      putarRespon('audio/benar.mp3', 'Yeay! Jawabanmu benar, hebat sekali Zio!');
+      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
       document.getElementById('btn-lanjut').style.display = 'block';
     } else {
       tombolDipilih.classList.add('salah');
+      putarRespon('audio/salah.mp3', 'Yahhh, jawabanmu masih salah. Ayo coba pilih lagi ya!');
       setTimeout(() => tombolDipilih.classList.remove('salah'), 800);
     }
   }
@@ -183,7 +280,7 @@
     indeksSoal++;
     if (indeksSoal < daftarSoal.length) { tampilkanSoal(); }
     else {
-      confetti({ particleCount: 150, spread: 100 });
+      if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 100 });
       alert("🎉 Hebat Sekali Zio! Semua soal di pelajaran ini selesai!");
       kembaliKeMenu();
     }
