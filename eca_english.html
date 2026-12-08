@@ -32,7 +32,11 @@
 
 <div class="card" id="menu-tema">
   <h2 style="color:#00796b; margin:0 0 5px;">🗣️ Speak Monday English</h2>
-  <p style="font-size:14px; color:#555; margin-bottom:15px;">Pilih tema untuk Eca dengarkan, tirukan & hafalkan:</p>
+  <p style="font-size:14px; color:#555; margin-bottom:10px;">Pilih mode latihan Eca dulu:</p>
+  <div style="display:flex; gap:8px; margin-bottom:15px;">
+    <button id="btn-mode-ing" onclick="aturMode('ing-id')" style="flex:1; padding:10px; border-radius:12px; border:2px solid #00796b; background:#00796b; color:white; font-weight:bold; cursor:pointer;">🇬🇧 Inggris ➔ 🇮🇩 Indo</button>
+    <button id="btn-mode-id" onclick="aturMode('id-ing')" style="flex:1; padding:10px; border-radius:12px; border:2px solid #00796b; background:white; color:#00796b; font-weight:bold; cursor:pointer;">🇮🇩 Indo ➔ 🇬🇧 Inggris</button>
+  </div>
   <button class="btn-tema c1" onclick="mulaiTema('library')">📚 1. At the Library (10 Soal)</button>
   <button class="btn-tema c2" onclick="mulaiTema('masjid')">🕌 2. At the Masjid (10 Soal)</button>
   <button class="btn-tema c3" onclick="mulaiTema('breaktime')">🥪 3. At the Breaktime (10 Soal)</button>
@@ -148,7 +152,21 @@
     apologizes: "🙏 Apologizes", health: "🩺 Health", warning: "⚠️ Warning", giving: "🎁 Giving"
   };
 
-  let daftarSoal = [], indeksSoal = 0, sudahDijawab = false, audioAktif = null;
+  let daftarSoal = [], indeksSoal = 0, sudahDijawab = false;
+  let modeLatihan = 'ing-id';
+
+  function aturMode(modeBaru) {
+    modeLatihan = modeBaru;
+    const btnIng = document.getElementById('btn-mode-ing');
+    const btnId = document.getElementById('btn-mode-id');
+    if (modeBaru === 'ing-id') {
+      btnIng.style.background = '#00796b'; btnIng.style.color = 'white';
+      btnId.style.background = 'white'; btnId.style.color = '#00796b';
+    } else {
+      btnId.style.background = '#00796b'; btnId.style.color = 'white';
+      btnIng.style.background = 'white'; btnIng.style.color = '#00796b';
+    }
+  }
 
   function mulaiTema(kode) {
     daftarSoal = dbSpeak[kode];
@@ -161,64 +179,94 @@
 
   function kembaliKeTema() {
     window.speechSynthesis.cancel();
-    if (audioAktif) audioAktif.pause();
     document.getElementById('layar-kuis').classList.add('hidden');
     document.getElementById('menu-tema').classList.remove('hidden');
+  }
+
+  function ucapkanInggris(kalimat, setelahSelesai) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(kalimat);
+    u.lang = 'en-US';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('en'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha')) || voices[0];
+    u.rate = 0.85;
+    u.pitch = 1.05;
+    if (setelahSelesai) u.onend = setelahSelesai;
+    window.speechSynthesis.speak(u);
+  }
+
+  function ucapkanIndo(teks, setelahSelesai) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Damayanti') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.0;
+    u.pitch = 1.15;
+    if (setelahSelesai) u.onend = setelahSelesai;
+    window.speechSynthesis.speak(u);
   }
 
   function tampilkanSoal() {
     sudahDijawab = false;
     const data = daftarSoal[indeksSoal];
     document.getElementById('nomor-soal').innerText = `${indeksSoal + 1} / ${daftarSoal.length}`;
-    document.getElementById('teks-ing').innerText = `"${data.ing}"`;
-
     const wadah = document.getElementById('wadah-opsi');
     wadah.innerHTML = '';
-    data.o.forEach((teksOpsi, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'btn-opsi';
-      btn.innerText = teksOpsi;
-      btn.onclick = () => cekJawaban(idx, btn);
-      wadah.appendChild(btn);
-    });
 
-    putarInggris();
+    if (modeLatihan === 'ing-id') {
+      document.getElementById('teks-ing').innerText = `"${data.ing}"`;
+      document.querySelector('.btn-suara').style.display = 'inline-block';
+      document.querySelector('.tanya').innerText = 'Apa arti kalimat di atas dalam Bahasa Indonesia?';
+
+      data.o.forEach((teksOpsi, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = teksOpsi;
+        btn.onclick = () => cekJawaban(idx === data.a, btn, data.ing);
+        wadah.appendChild(btn);
+      });
+      ucapkanInggris(data.ing);
+    } else {
+      const artiIndo = data.o[data.a];
+      document.getElementById('teks-ing').innerText = `"${artiIndo}"`;
+      document.querySelector('.btn-suara').style.display = 'none';
+      document.querySelector('.tanya').innerText = 'Pilih kalimat Bahasa Inggris yang benar:';
+
+      let pengecoh = daftarSoal.filter((_, i) => i !== indeksSoal).map(item => item.ing);
+      pengecoh.sort(() => Math.random() - 0.5);
+      let opsiInggris = [data.ing, pengecoh[0], pengecoh[1], pengecoh[2]];
+      opsiInggris.sort(() => Math.random() - 0.5);
+
+      opsiInggris.forEach(kalimatIng => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = kalimatIng;
+        btn.onclick = () => cekJawaban(kalimatIng === data.ing, btn, data.ing);
+        wadah.appendChild(btn);
+      });
+    }
   }
 
   function putarInggris() {
-    window.speechSynthesis.cancel();
-    if (audioAktif) audioAktif.pause();
-    const kalimat = daftarSoal[indeksSoal].ing;
-    const u = new SpeechSynthesisUtterance(kalimat);
-    u.lang = 'en-US';
-    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('en'));
-    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha')) || voices[0];
-    u.rate = 0.85; // Tempo pas agar Eca mudah meniru intonasinya
-    u.pitch = 1.05;
-    window.speechSynthesis.speak(u);
+    ucapkanInggris(daftarSoal[indeksSoal].ing);
   }
 
-  function putarRespon(fileMp3, teksCadangan) {
-    window.speechSynthesis.cancel();
-    if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
-    audioAktif = new Audio(fileMp3);
-    audioAktif.play().catch(() => {
-      const u = new SpeechSynthesisUtterance(teksCadangan);
-      u.lang = 'id-ID'; u.rate = 1.0; u.pitch = 1.15;
-      window.speechSynthesis.speak(u);
-    });
-  }
-
-  function cekJawaban(pilihanIdx, btn) {
+  function cekJawaban(isBenar, btn, kalimatInggrisBenar) {
     if (sudahDijawab) return;
-    if (pilihanIdx === daftarSoal[indeksSoal].a) {
+    if (isBenar) {
       sudahDijawab = true;
       btn.classList.add('benar');
-      putarRespon('audio/benar.mp3', 'Hebat sekali Eca! Jawabanmu benar!');
-      setTimeout(() => soalBerikutnya(), 2500);
+      if (modeLatihan === 'id-ing') {
+        ucapkanInggris(kalimatInggrisBenar, () => {
+          ucapkanIndo('Oke betul Eca!', () => setTimeout(() => soalBerikutnya(), 600));
+        });
+      } else {
+        ucapkanIndo('Oke betul Eca!', () => setTimeout(() => soalBerikutnya(), 600));
+      }
     } else {
       btn.classList.add('salah');
-      putarRespon('audio/salah.mp3', 'Yahhh masih kurang tepat, ayo dengarkan lagi kalimatnya!');
+      ucapkanIndo('Masih salah nih!');
       setTimeout(() => btn.classList.remove('salah'), 800);
     }
   }
