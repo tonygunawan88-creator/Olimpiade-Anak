@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speak Monday - Eca (SD)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #e8f5e9; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 500px; margin: 10px auto; padding: 20px; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+    .btn-tema { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: bold; color: white; border: none; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.18); text-align: left; padding-left: 20px; }
+    .btn-tema:active { transform: translateY(3px); box-shadow: none; }
+    .c1 { background: #0288d1; } .c2 { background: #00897b; } .c3 { background: #f57c00; }
+    .c4 { background: #8e24aa; } .c5 { background: #e53935; } .c6 { background: #d84315; } .c7 { background: #3949ab; }
+    .btn-kembali { background: #78909c; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 15px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #546e7a; }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .badge { background: #e0f2f1; color: #00695c; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-kalimat { background: #fff8e1; border: 2px dashed #ffb300; border-radius: 18px; padding: 18px 14px; margin-bottom: 16px; }
+    .kalimat-ing { font-size: 22px; font-weight: bold; color: #1565c0; margin: 0 0 12px; }
+    .btn-suara { background: #ff7043; color: white; border: none; border-radius: 50px; padding: 10px 22px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #d84315; }
+    .btn-suara:active { transform: translateY(3px); box-shadow: none; }
+    .tanya { font-size: 15px; color: #555; margin-bottom: 14px; font-weight: 600; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2.5px solid #90caf9; border-radius: 15px; padding: 13px 15px; font-size: 16px; font-weight: bold; color: #1e88e5; cursor: pointer; box-shadow: 0 4px 0 #90caf9; transition: 0.15s; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #43a047; box-shadow: 0 4px 0 #43a047; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 4px 0 #e53935; color: #b71c1c; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="menu-tema">
+  <h2 style="color:#00796b; margin:0 0 5px;">🗣️ Speak Monday English</h2>
+  <p style="font-size:14px; color:#555; margin-bottom:15px;">Pilih tema untuk Eca dengarkan, tirukan & hafalkan:</p>
+  <button class="btn-tema c1" onclick="mulaiTema('library')">📚 1. At the Library (10 Soal)</button>
+  <button class="btn-tema c2" onclick="mulaiTema('masjid')">🕌 2. At the Masjid (10 Soal)</button>
+  <button class="btn-tema c3" onclick="mulaiTema('breaktime')">🥪 3. At the Breaktime (10 Soal)</button>
+  <button class="btn-tema c4" onclick="mulaiTema('apologizes')">🙏 4. Apologizes (10 Soal)</button>
+  <button class="btn-tema c5" onclick="mulaiTema('health')">🩺 5. Health (10 Soal)</button>
+  <button class="btn-tema c6" onclick="mulaiTema('warning')">⚠️ 6. Warning (10 Soal)</button>
+  <button class="btn-tema c7" onclick="mulaiTema('giving')">🎁 7. Giving (10 Soal)</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<div class="card hidden" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="nama-tema">Tema</span>
+    <span class="badge" id="nomor-soal">1 / 10</span>
+  </div>
+  <div class="box-kalimat">
+    <div class="kalimat-ing" id="teks-ing">"Let's go to the library."</div>
+    <button class="btn-suara" onclick="putarInggris()">🔊 Dengarkan & Tirukan</button>
+  </div>
+  <div class="tanya">Apa arti kalimat di atas dalam Bahasa Indonesia?</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+  <button class="btn-kembali" onclick="kembaliKeTema()">⬅️ Pilih Tema Lain</button>
+</div>
+<script>
+  const dbSpeak = {
+    library: [
+      { ing: "Let's go to the library.", o: ["Ayo pergi ke perpustakaan.", "Ayo pergi ke masjid.", "Saya suka perpustakaan.", "Tolong tenang."], a: 0 },
+      { ing: "Be quiet, please.", o: ["Jangan berlari.", "Tolong tenang.", "Saya mau membaca buku.", "Buku ini besar."], a: 1 },
+      { ing: "I want to read a book.", o: ["Saya sedang membaca.", "Ini buku favorit saya.", "Saya mau membaca buku.", "Saya suka cerita ini."], a: 2 },
+      { ing: "This is my favorite book.", o: ["Buku ini besar.", "Boleh saya meminjam buku ini?", "Ini bukumu.", "Ini buku favorit saya."], a: 3 },
+      { ing: "May I borrow this book?", o: ["Boleh saya meminjam buku ini?", "Saya suka perpustakaan.", "Tolong tenang.", "Ini buku favorit saya."], a: 0 },
+      { ing: "I like this story.", o: ["Saya sedang membaca.", "Saya suka cerita ini.", "Jangan berisik.", "Buku ini besar."], a: 1 },
+      { ing: "Don't make noise.", o: ["Jangan lari!", "Jangan sentuh!", "Jangan berisik.", "Jangan dorong!"], a: 2 },
+      { ing: "I am reading now.", o: ["Saya mau membaca buku.", "Saya suka cerita ini.", "Saya suka perpustakaan.", "Saya sedang membaca."], a: 3 },
+      { ing: "This book is big.", o: ["Buku ini besar.", "Ini buku favorit saya.", "Boleh saya meminjam buku ini?", "Ini bukumu."], a: 0 },
+      { ing: "I love the library.", o: ["Ayo pergi ke perpustakaan.", "Saya suka perpustakaan.", "Saya sedang membaca.", "Tolong tenang."], a: 1 }
+    ],
+    masjid: [
+      { ing: "Let's go to the masjid.", o: ["Ayo, pergi ke masjid.", "Hormatilah masjid.", "Duduk dengan tenang.", "Ikuti imam."], a: 0 },
+      { ing: "Take off your shoes.", o: ["Berwudulah dulu.", "Lepaskan sepatumu.", "Shalat tepat waktu.", "Jagalah kebersihannya."], a: 1 },
+      { ing: "Make wudu first.", o: ["Bacalah Al-Qur'an.", "Ikuti imam.", "Berwudulah dulu.", "Lepaskan sepatumu."], a: 2 },
+      { ing: "Pray on time.", o: ["Hormatilah masjid.", "Jangan berisik.", "Duduk dengan tenang.", "Shalat tepat waktu."], a: 3 },
+      { ing: "Read the Qur'an.", o: ["Bacalah Al-Qur'an.", "Berwudulah dulu.", "Shalat tepat waktu.", "Ikuti imam."], a: 0 },
+      { ing: "Sit quietly.", o: ["Tolong tenang.", "Duduk dengan tenang.", "Jangan ramai!", "Hormatilah masjid."], a: 1 },
+      { ing: "Respect the mosque.", o: ["Jagalah kebersihannya.", "Ayo, pergi ke masjid.", "Hormatilah masjid.", "Ikuti imam."], a: 2 },
+      { ing: "Don't be noisy.", o: ["Jangan lari!", "Jangan sentuh!", "Jangan berkelahi!", "Jangan berisik."], a: 3 },
+      { ing: "Follow the imam.", o: ["Ikuti imam.", "Shalat tepat waktu.", "Bacalah Al-Qur'an.", "Duduk dengan tenang."], a: 0 },
+      { ing: "Keep it clean.", o: ["Hormatilah masjid.", "Jagalah kebersihannya.", "Lepaskan sepatumu.", "Berwudulah dulu."], a: 1 }
+    ],
+    breaktime: [
+      { ing: "It is break time.", o: ["Sekarang waktu istirahat.", "Bel berbunyi.", "Ayo keluar.", "Saya lapar."], a: 0 },
+      { ing: "Let's go outside.", o: ["Ayo bermain bersama.", "Ayo keluar.", "Ayo main bola.", "Ayo pergi ke masjid."], a: 1 },
+      { ing: "Let's play together.", o: ["Ayo main bola.", "Ayo keluar.", "Ayo bermain bersama.", "Sekarang waktu istirahat."], a: 2 },
+      { ing: "I am hungry.", o: ["Saya capek.", "Saya sakit.", "Saya mau minum air.", "Saya lapar."], a: 3 },
+      { ing: "I want to eat my snack.", o: ["Saya mau makan bekal saya.", "Saya mau minum air.", "Saya lapar.", "Ambillah permen."], a: 0 },
+      { ing: "I want to drink water.", o: ["Saya butuh air.", "Saya mau minum air.", "Saya lapar.", "Saya mau makan bekal saya."], a: 1 },
+      { ing: "Don't run too fast.", o: ["Jangan lari!", "Hati-hati!", "Jangan lari terlalu cepat.", "Jangan memanjat!"], a: 2 },
+      { ing: "Let's play ball.", o: ["Ayo bermain bersama.", "Ayo keluar.", "Ini mainanmu.", "Ayo main bola."], a: 3 },
+      { ing: "Be careful!", o: ["Hati-hati!", "Awas!", "Berhenti!", "Jangan sentuh!"], a: 0 },
+      { ing: "The bell is ringing.", o: ["Sekarang waktu istirahat.", "Bel berbunyi.", "Ayo keluar.", "Tolong tenang."], a: 1 }
+    ],
+    apologizes: [
+      { ing: "I'm sorry.", o: ["Maafkan saya", "Maaf", "Maafkan saya teman!", "Saya merasa bersalah"], a: 0 },
+      { ing: "Sorry.", o: ["Maafkan saya", "Maaf", "Maaf, saya tidak sengaja", "Saya merasa bersalah"], a: 1 },
+      { ing: "I'm sorry, teacher.", o: ["Maafkan saya teman!", "Maafkan saya", "Saya mohon maaf, ustad/ustadzah", "Maaf"], a: 2 },
+      { ing: "I'm sorry for being late.", o: ["Maaf, saya tidak sengaja", "Saya merasa bersalah", "Maafkan saya, menjatuhkannya", "Saya mohon maaf karena terlambat"], a: 3 },
+      { ing: "I didn't mean it.", o: ["Maaf, saya tidak sengaja", "Saya merasa bersalah", "Maafkan saya", "Maafkan saya teman!"], a: 0 },
+      { ing: "I am sorry, my friend!", o: ["Saya mohon maaf, ustad/ustadzah", "Maafkan saya teman!", "Maaf, apakah kamu baik-baik saja?", "Maafkan saya"], a: 1 },
+      { ing: "I'm sorry, can we still play?", o: ["Ayo bermain bersama.", "Maafkan saya teman!", "Maafkan saya, Bisakah kita tetap bermain?", "Maaf, saya tidak sengaja"], a: 2 },
+      { ing: "I'm sorry, I dropped it.", o: ["Ambillah ini.", "Maaf, saya tidak sengaja", "Saya merasa bersalah", "Maafkan saya, menjatuhkannya"], a: 3 },
+      { ing: "Sorry, are you okay?", o: ["Maaf, apakah kamu baik-baik saja?", "Kamu baik-baik saja?", "Ada apa?", "Semoga cepat sembuh!"], a: 0 },
+      { ing: "I feel very Sorry.", o: ["Maafkan saya", "Saya merasa bersalah", "Saya sakit.", "Saya capek."], a: 1 }
+    ],
+      health: [
+      { ing: "I am sick.", o: ["Saya sakit.", "Saya demam.", "Saya pusing.", "Saya capek."], a: 0 },
+      { ing: "I have a toothache.", o: ["Saya demam.", "Saya sakit gigi.", "Saya pusing.", "Saya sakit."], a: 1 },
+      { ing: "I have a fever.", o: ["Saya capek.", "Saya sakit gigi.", "Saya demam.", "Saya pusing."], a: 2 },
+      { ing: "I need water.", o: ["Saya mau minum air.", "Semoga cepat sembuh!", "Istirahatlah.", "Saya butuh air."], a: 3 },
+      { ing: "Get well soon!", o: ["Semoga cepat sembuh!", "Kamu baik-baik saja?", "Istirahatlah.", "Hati-hati!"], a: 0 },
+      { ing: "Are you okay?", o: ["Ada apa?", "Kamu baik-baik saja?", "Semoga cepat sembuh!", "Maaf, apakah kamu baik-baik saja?"], a: 1 },
+      { ing: "What's the matter?", o: ["Kamu baik-baik saja?", "Istirahatlah.", "Ada apa?", "Saya sakit."], a: 2 },
+      { ing: "Take a rest.", o: ["Duduk dengan tenang.", "Semoga cepat sembuh!", "Saya capek.", "Istirahatlah."], a: 3 },
+      { ing: "I am tired.", o: ["Saya capek.", "Saya pusing.", "Saya lapar.", "Saya sakit."], a: 0 },
+      { ing: "I feel dizzy.", o: ["Saya demam.", "Saya pusing.", "Saya sakit gigi.", "Saya capek."], a: 1 }
+    ],
+    warning: [
+      { ing: "Be careful!", o: ["Hati-hati!", "Awas!", "Berhenti!", "Jangan lari!"], a: 0 },
+      { ing: "Watch out!", o: ["Hati-hati!", "Awas!", "Jangan sentuh!", "Berhenti!"], a: 1 },
+      { ing: "Don't run!", o: ["Jangan dorong!", "Jangan memanjat!", "Jangan lari!", "Jangan berkelahi!"], a: 2 },
+      { ing: "Don't push!", o: ["Jangan sentuh!", "Jangan berkelahi!", "Jangan lari!", "Jangan dorong!"], a: 3 },
+      { ing: "Don't fight!", o: ["Jangan berkelahi!", "Jangan dorong!", "Jangan ramai!", "Berhenti!"], a: 0 },
+      { ing: "Stop!", o: ["Awas!", "Berhenti!", "Hati-hati!", "Jangan sentuh!"], a: 1 },
+      { ing: "Don't touch!", o: ["Jangan dorong!", "Jangan memanjat!", "Jangan sentuh!", "Jangan bermain di sini!"], a: 2 },
+      { ing: "Don't be noisy!", o: ["Jangan berisik.", "Jangan lari!", "Jangan berkelahi!", "Jangan ramai!"], a: 3 },
+      { ing: "Don't climb!", o: ["Jangan memanjat!", "Jangan bermain di sini!", "Jangan sentuh!", "Jangan dorong!"], a: 0 },
+      { ing: "Don't play here!", o: ["Ayo bermain bersama.", "Jangan bermain di sini!", "Jangan memanjat!", "Jangan lari!"], a: 1 }
+    ],
+    giving: [
+      { ing: "Here you are.", o: ["Ini untukmu.", "Ini buat kamu.", "Ambillah ini.", "Ini bukumu."], a: 0 },
+      { ing: "This is for you.", o: ["Ini untukmu.", "Ini buat kamu.", "Ini untuk guru.", "Ini mainanmu."], a: 1 },
+      { ing: "Take this.", o: ["Ini, pegang tanganku.", "Ambillah permen.", "Ambillah ini.", "Ini untukmu."], a: 2 },
+      { ing: "I give you a pencil.", o: ["Ini bukumu.", "Aku memberimu senyuman.", "Ambillah permen.", "Aku memberi kamu sebuah pensil."], a: 3 },
+      { ing: "Here's your book.", o: ["Ini bukumu.", "Ini buku favorit saya.", "Ini mainanmu.", "Buku ini besar."], a: 0 },
+      { ing: "Here, take my hand.", o: ["Ambillah ini.", "Ini, pegang tanganku.", "Ini untukmu.", "Ayo keluar."], a: 1 },
+      { ing: "Have some candy.", o: ["Saya mau makan bekal saya.", "Ini buat kamu.", "Ambillah permen.", "Aku memberimu senyuman."], a: 2 },
+      { ing: "This is for teacher.", o: ["Saya mohon maaf, ustad/ustadzah", "Ini buat kamu.", "Ini bukumu.", "Ini untuk guru."], a: 3 },
+      { ing: "Here's your toy.", o: ["Ini mainanmu.", "Ayo main bola.", "Ini bukumu.", "Ini untukmu."], a: 0 },
+      { ing: "I give you a smile.", o: ["Aku memberi kamu sebuah pensil.", "Aku memberimu senyuman.", "Ini buat kamu.", "Semoga cepat sembuh!"], a: 1 }
+    ]
+  };
+    const judulTema = {
+    library: "📚 At the Library", masjid: "🕌 At the Masjid", breaktime: "🥪 At the Breaktime",
+    apologizes: "🙏 Apologizes", health: "🩺 Health", warning: "⚠️ Warning", giving: "🎁 Giving"
+  };
+
+  let daftarSoal = [], indeksSoal = 0, sudahDijawab = false, audioAktif = null;
+
+  function mulaiTema(kode) {
+    daftarSoal = dbSpeak[kode];
+    indeksSoal = 0;
+    document.getElementById('nama-tema').innerText = judulTema[kode];
+    document.getElementById('menu-tema').classList.add('hidden');
+    document.getElementById('layar-kuis').classList.remove('hidden');
+    tampilkanSoal();
+  }
+
+  function kembaliKeTema() {
+    window.speechSynthesis.cancel();
+    if (audioAktif) audioAktif.pause();
+    document.getElementById('layar-kuis').classList.add('hidden');
+    document.getElementById('menu-tema').classList.remove('hidden');
+  }
+
+  function tampilkanSoal() {
+    sudahDijawab = false;
+    const data = daftarSoal[indeksSoal];
+    document.getElementById('nomor-soal').innerText = `${indeksSoal + 1} / ${daftarSoal.length}`;
+    document.getElementById('teks-ing').innerText = `"${data.ing}"`;
+
+    const wadah = document.getElementById('wadah-opsi');
+    wadah.innerHTML = '';
+    data.o.forEach((teksOpsi, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-opsi';
+      btn.innerText = teksOpsi;
+      btn.onclick = () => cekJawaban(idx, btn);
+      wadah.appendChild(btn);
+    });
+
+    putarInggris();
+  }
+
+  function putarInggris() {
+    window.speechSynthesis.cancel();
+    if (audioAktif) audioAktif.pause();
+    const kalimat = daftarSoal[indeksSoal].ing;
+    const u = new SpeechSynthesisUtterance(kalimat);
+    u.lang = 'en-US';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('en'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha')) || voices[0];
+    u.rate = 0.85; // Tempo pas agar Eca mudah meniru intonasinya
+    u.pitch = 1.05;
+    window.speechSynthesis.speak(u);
+  }
+
+  function putarRespon(fileMp3, teksCadangan) {
+    window.speechSynthesis.cancel();
+    if (audioAktif) { audioAktif.pause(); audioAktif.currentTime = 0; }
+    audioAktif = new Audio(fileMp3);
+    audioAktif.play().catch(() => {
+      const u = new SpeechSynthesisUtterance(teksCadangan);
+      u.lang = 'id-ID'; u.rate = 1.0; u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  function cekJawaban(pilihanIdx, btn) {
+    if (sudahDijawab) return;
+    if (pilihanIdx === daftarSoal[indeksSoal].a) {
+      sudahDijawab = true;
+      btn.classList.add('benar');
+      putarRespon('audio/benar.mp3', 'Hebat sekali Eca! Jawabanmu benar!');
+      setTimeout(() => soalBerikutnya(), 2500);
+    } else {
+      btn.classList.add('salah');
+      putarRespon('audio/salah.mp3', 'Yahhh masih kurang tepat, ayo dengarkan lagi kalimatnya!');
+      setTimeout(() => btn.classList.remove('salah'), 800);
+    }
+  }
+
+  function soalBerikutnya() {
+    indeksSoal++;
+    if (indeksSoal < daftarSoal.length) { tampilkanSoal(); }
+    else {
+      alert("🎉 Luar Biasa Eca! Semua 10 kalimat di tema ini sudah dikuasai!");
+      kembaliKeTema();
+    }
+  }
+
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>
