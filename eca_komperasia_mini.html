@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Komperasia 3 Mini - Eca</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #fff3e0; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 520px; margin: 10px auto; padding: 20px; border-radius: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+    .btn-paket { display: block; width: 100%; padding: 15px; margin: 10px 0; font-size: 16px; font-weight: bold; color: white; border: none; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.18); text-align: left; padding-left: 18px; }
+    .btn-paket:active { transform: translateY(3px); box-shadow: none; }
+    .p1 { background: #1e88e5; } .p2 { background: #00897b; } .p3 { background: #fb8c00; }
+    .p4 { background: #8e24aa; } .p5 { background: #e53935; }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #ffe0b2; color: #e65100; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .badge-skor { background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-visual { margin: 12px auto; padding: 10px; background: #f8f9fa; border-radius: 15px; display: inline-block; }
+    .box-visual svg { width: 140px; height: 110px; }
+    .teks-soal { font-size: 18px; font-weight: 600; color: #212121; margin: 12px 0 18px; line-height: 1.5; text-align: left; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2px solid #ffcc80; border-radius: 14px; padding: 13px 16px; font-size: 17px; font-weight: bold; color: #ef6c00; cursor: pointer; text-align: left; box-shadow: 0 3px 0 #ffcc80; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #43a047; box-shadow: 0 3px 0 #43a047; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 3px 0 #e53935; color: #b71c1c; }
+    .input-esai { width: 100%; padding: 14px; font-size: 17px; border: 2px solid #ffcc80; border-radius: 14px; margin-bottom: 12px; outline: none; }
+    .btn-cek { background: #fb8c00; color: white; border: none; border-radius: 14px; padding: 14px; width: 100%; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #ef6c00; }
+    .box-bahas { display: none; background: #e3f2fd; border-left: 5px solid #1e88e5; padding: 14px; border-radius: 12px; margin-top: 15px; text-align: left; font-size: 15px; line-height: 1.5; color: #212121; }
+    .btn-lanjut { display: none; background: #43a047; color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #2e7d32; }
+    .btn-kembali { background: #78909c; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #546e7a; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="menu-kisi">
+  <h2 style="color:#e65100; margin:0 0 5px;">🎯 Latihan Mini Komperasia 3</h2>
+  <p style="font-size:14px; color:#555; margin-bottom:15px;">Pilih 1 kisi-kisi (5 Pilihan Ganda + 2 Esai):</p>
+  <button class="btn-paket p1" onclick="mulaiPaket('kisi1')">1️⃣ Pola Bilangan Dua Aturan (7 Soal)</button>
+  <button class="btn-paket p2" onclick="mulaiPaket('kisi2')">2️⃣ Soal Cerita Logis (7 Soal)</button>
+  <button class="btn-paket p3" onclick="mulaiPaket('kisi3')">3️⃣ Strategi Hitung Cepat (7 Soal)</button>
+  <button class="btn-paket p4" onclick="mulaiPaket('kisi4')">4️⃣ Komposisi Bangun Datar (7 Soal)</button>
+  <button class="btn-paket p5" onclick="mulaiPaket('kisi5')">5️⃣ Berpikir Mundur / Backward (7 Soal)</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<div class="card hidden" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="topik-soal">Kisi-kisi</span>
+    <span class="badge-skor" id="info-skor">Skor: 0</span>
+    <span class="badge" id="nomor-soal">1 / 7</span>
+  </div>
+  <div class="box-visual hidden" id="wadah-svg"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+  <div id="wadah-esai" style="display:none;">
+    <input type="text" id="input-esai" class="input-esai" placeholder="Ketik jawaban Eca di sini...">
+    <button class="btn-cek" id="btn-cek-esai" onclick="cekEsai()">✅ Periksa Jawaban Esai</button>
+  </div>
+  <div class="box-bahas" id="box-bahas"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="kembaliKeMenu()">⬅️ Pilih Kisi-Kisi Lain</button>
+</div>
+
+<script>
+  const SVG_MINI = {
+    segitiga3garis: `<svg viewBox="0 0 120 100"><polygon points="60,10 10,90 110,90" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/><line x1="60" y1="10" x2="43" y2="90" stroke="#e53935" stroke-width="2.5"/><line x1="60" y1="10" x2="77" y2="90" stroke="#e53935" stroke-width="2.5"/></svg>`,
+    persegi3jajar: `<svg viewBox="0 0 150 70"><rect x="15" y="15" width="120" height="40" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="3"/><line x1="55" y1="15" x2="55" y2="55" stroke="#6a1b9a" stroke-width="2.5"/><line x1="95" y1="15" x2="95" y2="55" stroke="#6a1b9a" stroke-width="2.5"/></svg>`,
+    segitigaTingkat2: `<svg viewBox="0 0 120 100"><polygon points="60,10 15,90 105,90" fill="#fff3e0" stroke="#ef6c00" stroke-width="3"/><line x1="37.5" y1="50" x2="82.5" y2="50" stroke="#ef6c00" stroke-width="3"/></svg>`,
+    jendela2x3: `<svg viewBox="0 0 140 90"><rect x="20" y="10" width="100" height="70" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/><line x1="20" y1="45" x2="120" y2="45" stroke="#2e7d32" stroke-width="2.5"/><line x1="53" y1="10" x2="53" y2="80" stroke="#2e7d32" stroke-width="2.5"/><line x1="86" y1="10" x2="86" y2="80" stroke="#2e7d32" stroke-width="2.5"/></svg>`,
+    segitigaSilang: `<svg viewBox="0 0 120 100"><polygon points="60,10 15,90 105,90" fill="#fce4ec" stroke="#c2185b" stroke-width="3"/><line x1="60" y1="10" x2="60" y2="90" stroke="#c2185b" stroke-width="2.5"/><line x1="37.5" y1="50" x2="82.5" y2="50" stroke="#c2185b" stroke-width="2.5"/></svg>`
+  };
+    const dbMini = {
+    kisi1: [
+      { t: 'pg', q: '1. Perhatikan pola bilangan: 1, 4, 3, 6, 5, 8, ... Angka selanjutnya adalah ....', o: ['6', '7', '9', '11'], a: 1, b: 'Aturannya +3 lalu -1. Dari 5 ke 8 (+3), maka berikutnya 8 - 1 = 7.' },
+      { t: 'pg', q: '2. Isi titik-titik pada pola berikut: 12, 10, 14, 12, 16, ...', o: ['14', '15', '18', '20'], a: 0, b: 'Aturannya -2 lalu +4. Dari 12 ke 16 (+4), maka berikutnya 16 - 2 = 14.' },
+      { t: 'pg', q: '3. Pola angka: 5, 6, 9, 10, 13, 14, ... Angka berapakah setelah 14?', o: ['15', '16', '17', '18'], a: 2, b: 'Aturannya +1 lalu +3. Dari 13 ke 14 (+1), maka berikutnya 14 + 3 = 17.' },
+      { t: 'pg', q: '4. Perhatikan deret: 18, 13, 15, 10, 12, ... Angka berikutnya adalah ....', o: ['7', '9', '14', '17'], a: 0, b: 'Aturannya -5 lalu +2. Dari 10 ke 12 (+2), maka berikutnya 12 - 5 = 7.' },
+      { t: 'pg', q: '5. Lompatan angka: 2, 7, 5, 10, 8, ... Setelah 8 adalah angka ....', o: ['6', '11', '13', '15'], a: 2, b: 'Aturannya +5 lalu -2. Dari 10 ke 8 (-2), maka berikutnya 8 + 5 = 13.' },
+      { t: 'esai', q: '6. (Esai 1) Lengkapi dua angka berikutnya dari pola: 4, 8, 6, 10, 8, 12, ..., ... (Contoh ketik: 10 dan 14)', kunci: ['10 dan 14', '10, 14', '10 14'], b: 'Kunci: 10 dan 14. Aturannya +4 lalu -2: 12 - 2 = 10, lalu 10 + 4 = 14.' },
+      { t: 'esai', q: '7. (Esai 2) Temukan angka yang hilang di tengah pola: 20, 17, 19, ..., 18, 15', kunci: ['16'], b: 'Kunci: 16. Aturannya -3 lalu +2: dari 19 dikurangi 3 menjadi 16, lalu 16 + 2 = 18.' }
+    ],
+    kisi2: [
+      { t: 'pg', q: '1. Ibu membeli 9 jeruk. Ayah membeli 4 jeruk lagi. Lalu 5 jeruk dimakan bersama. Berapa sisa jeruk sekarang?', o: ['6 jeruk', '8 jeruk', '10 jeruk', '18 jeruk'], a: 1, b: 'Langkah 1: 9 + 4 = 13 jeruk. Langkah 2: 13 - 5 = 8 jeruk.' },
+      { t: 'pg', q: '2. Di kolam ada 7 ikan mas. Jumlah ikan koi 2 lebih sedikit dari ikan mas. Berapa jumlah SEMUA ikan di kolam?', o: ['5 ikan', '9 ikan', '12 ikan', '16 ikan'], a: 2, b: 'Ikan koi = 7 - 2 = 5. Total semua ikan = 7 + 5 = 12 ikan.' },
+      { t: 'pg', q: '3. Pensil Rina ada 6. Pensil Sinta 4 lebih banyak dari Rina. Pensil Tono 3 lebih sedikit dari Sinta. Berapa pensil Tono?', o: ['7 pensil', '10 pensil', '13 pensil', '3 pensil'], a: 0, b: 'Sinta = 6 + 4 = 10. Tono = 10 - 3 = 7 pensil.' },
+      { t: 'pg', q: '4. Di rak atas ada 8 buku. Di rak bawah ada 5 buku. Eca memindahkan 2 buku dari rak atas ke rak bawah. Berapa buku di rak bawah sekarang?', o: ['6 buku', '7 buku', '10 buku', '13 buku'], a: 1, b: 'Rak bawah awalnya 5 buku, ditambah 2 buku pindahan dari atas = 7 buku.' },
+      { t: 'pg', q: '5. Zio punya 4 mobil-mobilan. Kakak Eca punya 5 mobil-mobilan lebih banyak dari Zio. Berapa jumlah mobil-mobilan mereka berdua?', o: ['9', '13', '14', '15'], a: 1, b: 'Punya Eca = 4 + 5 = 9. Jumlah berdua = 4 + 9 = 13 mobil-mobilan.' },
+      { t: 'esai', q: '6. (Esai 1) Di kebun ada 6 kelinci putih. Jumlah kelinci cokelat 3 lebih banyak dari kelinci putih. Berapa jumlah SELURUH kelinci di kebun?', kunci: ['15', '15 kelinci'], b: 'Kunci: 15. Kelinci cokelat = 6 + 3 = 9. Total = 6 + 9 = 15 kelinci.' },
+      { t: 'esai', q: '7. (Esai 2) Dina punya 14 kue. Ia memberi 4 kue ke Adik dan 3 kue ke Kakak. Berapa sisa kue Dina sekarang?', kunci: ['7', '7 kue'], b: 'Kunci: 7. Sisa kue = 14 - 4 - 3 = 7 kue.' }
+    ],
+      kisi3: [
+      { t: 'pg', q: '1. Hitung cepat hasil dari: 4 + 9 + 6 + 1 = ...', o: ['18', '19', '20', '21'], a: 2, b: 'Pasangkan yang jadi 10: (4 + 6) + (9 + 1) = 10 + 10 = 20.' },
+      { t: 'pg', q: '2. Berapakah nilai B jika B + B + 6 = 16?', o: ['4', '5', '6', '10'], a: 1, b: 'B + B = 16 - 6 = 10. Angka kembar yang dijumlahkan jadi 10 adalah 5 + 5 = 10.' },
+      { t: 'pg', q: '3. Jika ● + ● = 14 dan ● - ▲ = 4, maka nilai ▲ adalah ....', o: ['3', '4', '7', '10'], a: 0, b: '● = 7 (karena 7 + 7 = 14). Lalu 7 - ▲ = 4, maka ▲ = 3.' },
+      { t: 'pg', q: '4. Hitung dengan cerdas: 18 - 6 + 2 - 4 = ...', o: ['8', '10', '12', '14'], a: 1, b: 'Gabungkan yang mudah: (18 + 2) - (6 + 4) = 20 - 10 = 10.' },
+      { t: 'pg', q: '5. Angka berapa yang tepat mengisi tanda tanya agar sama? 8 + 9 = 10 + ?', o: ['6', '7', '8', '17'], a: 1, b: '8 + 9 = 17, maka 10 + 7 = 17.' },
+      { t: 'esai', q: '6. (Esai 1) Hitung cepat dengan mengelompokkan pasangan 10: 2 + 7 + 8 + 3 + 6 = ...', kunci: ['26'], b: 'Kunci: 26. (2 + 8) + (7 + 3) + 6 = 10 + 10 + 6 = 26.' },
+      { t: 'esai', q: '7. (Esai 2) Jika ★ + ★ + ★ = 15, berapakah nilai ★ + 4?', kunci: ['9'], b: 'Kunci: 9. Karena 5 + 5 + 5 = 15, maka ★ = 5. Jadi 5 + 4 = 9.' }
+    ],
+    kisi4: [
+      { t: 'pg', svg: SVG_MINI.segitiga3garis, q: '1. Segitiga besar dibagi menjadi 3 bagian seperti gambar. Ada berapa TOTAL semua segitiga (kecil, gabungan 2, dan besar)?', o: ['3', '4', '5', '6'], a: 3, b: '3 segitiga kecil + 2 gabungan dua bagian + 1 segitiga besar = 6 segitiga.' },
+      { t: 'pg', svg: SVG_MINI.persegi3jajar, q: '2. Tiga persegi ditempel berjejer mendatar seperti gambar. Ada berapa TOTAL semua persegi panjang (termasuk persegi)?', o: ['3', '4', '5', '6'], a: 3, b: '3 kotak kecil + 2 gabungan dua kotak + 1 gabungan tiga kotak = 6 bangun.' },
+      { t: 'pg', svg: SVG_MINI.segitigaTingkat2, q: '3. Segitiga besar dipotong mendatar di tengah seperti gambar. Ada berapa TOTAL semua segitiga yang terlihat?', o: ['1', '2', '3', '4'], a: 1, b: 'Hanya ada 2 segitiga: 1 segitiga kecil di puncak atas dan 1 segitiga besar luar (bagian bawah bentuknya trapesium).' },
+      { t: 'pg', svg: SVG_MINI.jendela2x3, q: '4. Perhatikan jendela yang terdiri dari 6 kotak kecil (2 baris, 3 kolom). Ada berapa banyak kotak kecil satuannya saja?', o: ['4', '5', '6', '8'], a: 2, b: 'Tinggal hitung bagian terkecilnya: atas 3 kotak + bawah 3 kotak = 6 kotak kecil.' },
+      { t: 'pg', q: '5. Untuk membuat 2 buah persegi yang terpisah menggunakan lidi, paling sedikit butuh berapa batang lidi?', o: ['6 lidi', '7 lidi', '8 lidi', '10 lidi'], a: 2, b: '1 persegi butuh 4 lidi. Karena 2 persegi terpisah, butuh 4 + 4 = 8 lidi.' },
+      { t: 'esai', svg: SVG_MINI.segitigaSilang, q: '6. (Esai 1) Perhatikan gambar segitiga dengan 1 garis tegak dan 1 garis mendatar! Ada berapa TOTAL semua segitiga pada gambar tersebut?', kunci: ['6'], b: 'Kunci: 6. Di bagian atas ada 3 segitiga (kiri, kanan, gabungan atas) + 3 segitiga penuh sampai bawah (kiri, kanan, besar) = 6 segitiga.' },
+      { t: 'esai', q: '7. (Esai 2) Kakak punya 9 batang korek api. Jika 1 segitiga butuh 3 batang korek api, paling banyak berapa segitiga terpisah yang bisa dibuat?', kunci: ['3', '3 segitiga'], b: 'Kunci: 3. 9 batang dibagi 3 batang per segitiga = 3 segitiga.' }
+    ],
+    kisi5: [
+      { t: 'pg', q: '1. Aku adalah sebuah bilangan. Jika aku ditambah 6, hasilnya menjadi 15. Bilangan berapakah aku?', o: ['8', '9', '10', '21'], a: 1, b: 'Berpikir mundur: 15 - 6 = 9.' },
+      { t: 'pg', q: '2. Sebuah angka dikurangi 7, hasilnya adalah 6. Berapakah angka mula-mula?', o: ['1', '12', '13', '14'], a: 2, b: 'Berpikir mundur: 6 + 7 = 13.' },
+      { t: 'pg', q: '3. Di dalam toples ada beberapa permen. Zio mengambil 4 permen, lalu Ibu menambah 5 permen. Sekarang ada 12 permen. Berapa permen awalnya?', o: ['11', '13', '15', '21'], a: 0, b: 'Hitung mundur: 12 - 5 (pemberian ibu) + 4 (diambil Zio) = 11 permen.' },
+      { t: 'pg', q: '4. Suatu bilangan ditambah 4, lalu dikurangi 3, hasil akhirnya 10. Berapa bilangan awal itu?', o: ['7', '9', '11', '17'], a: 1, b: 'Hitung mundur: 10 + 3 - 4 = 9.' },
+      { t: 'pg', q: '5. Eca memetik beberapa bunga. Di jalan jatuh 2 bunga. Sampai rumah Ayah memberi 4 bunga. Sekarang Eca punya 11 bunga. Berapa bunga yang dipetik Eca?', o: ['5', '9', '13', '17'], a: 1, b: 'Hitung mundur: 11 - 4 + 2 = 9 bunga.' },
+      { t: 'esai', q: '6. (Esai 1) Di keranjang ada sejumlah apel. Ibu mengambil 5 apel untuk dibuat jus, lalu membeli lagi 3 apel. Sekarang ada 10 apel. Berapa apel mula-mula?', kunci: ['12', '12 apel'], b: 'Kunci: 12. Mundur: 10 - 3 + 5 = 12 apel.' },
+      { t: 'esai', q: '7. (Esai 2) Sebuah angka ditambah 5 lalu ditambah lagi 4, hasilnya menjadi 18. Berapakah angka tersebut?', kunci: ['9'], b: 'Kunci: 9. Mundur: 18 - 4 - 5 = 9.' }
+    ]
+  };
+    const namaKisi = {
+    kisi1: "1️⃣ Pola Bilangan", kisi2: "2️⃣ Soal Cerita Logis", kisi3: "3️⃣ Strategi Hitung",
+    kisi4: "4️⃣ Bangun Datar", kisi5: "5️⃣ Working Backward"
+  };
+
+  let soalAktif = [], idx = 0, skor = 0, terjawab = false, kodePaket = '';
+
+  function mulaiPaket(kode) {
+    kodePaket = kode;
+    soalAktif = dbMini[kode];
+    idx = 0; skor = 0;
+    document.getElementById('info-skor').innerText = 'Skor: 0';
+    document.getElementById('topik-soal').innerText = namaKisi[kode];
+    document.getElementById('menu-kisi').classList.add('hidden');
+    document.getElementById('layar-kuis').classList.remove('hidden');
+    muatSoal();
+  }
+
+  function kembaliKeMenu() {
+    window.speechSynthesis.cancel();
+    document.getElementById('layar-kuis').classList.add('hidden');
+    document.getElementById('menu-kisi').classList.remove('hidden');
+  }
+
+  function ucapkanEca(teks) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.05; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+
+  function muatSoal() {
+    terjawab = false;
+    const s = soalAktif[idx];
+    document.getElementById('nomor-soal').innerText = `${idx + 1} / ${soalAktif.length}`;
+    document.getElementById('teks-soal').innerText = s.q;
+    document.getElementById('box-bahas').style.display = 'none';
+    document.getElementById('btn-lanjut').style.display = 'none';
+
+    const wadahSvg = document.getElementById('wadah-svg');
+    if (s.svg) { wadahSvg.innerHTML = s.svg; wadahSvg.classList.remove('hidden'); }
+    else { wadahSvg.innerHTML = ''; wadahSvg.classList.add('hidden'); }
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    const wadahEsai = document.getElementById('wadah-esai');
+    wadahOpsi.innerHTML = '';
+
+    if (s.t === 'pg') {
+      wadahOpsi.style.display = 'flex';
+      wadahEsai.style.display = 'none';
+      const huruf = ['A', 'B', 'C', 'D'];
+      s.o.forEach((teks, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = `${huruf[i]}. ${teks}`;
+        btn.onclick = () => cekPG(i, btn);
+        wadahOpsi.appendChild(btn);
+      });
+    } else {
+      wadahOpsi.style.display = 'none';
+      wadahEsai.style.display = 'block';
+      document.getElementById('input-esai').value = '';
+      document.getElementById('btn-cek-esai').disabled = false;
+    }
+  }
+
+  function cekPG(pilihan, btn) {
+    if (terjawab) return;
+    terjawab = true;
+    const s = soalAktif[idx];
+    const semuaBtn = document.querySelectorAll('.btn-opsi');
+    if (pilihan === s.a) {
+      btn.classList.add('benar');
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      btn.classList.add('salah');
+      semuaBtn[s.a].classList.add('benar');
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>💡 Cara Cepat:</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function cekEsai() {
+    if (terjawab) return;
+    const jawabanUser = document.getElementById('input-esai').value.trim().toLowerCase();
+    if (!jawabanUser) { alert('Ketik jawabannya dulu ya Eca!'); return; }
+    terjawab = true;
+    document.getElementById('btn-cek-esai').disabled = true;
+    const s = soalAktif[idx];
+    const isBenar = s.kunci.some(k => jawabanUser.includes(k.toLowerCase()));
+
+    if (isBenar) {
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>${isBenar ? '✅ Jawaban Eca Tepat!' : '❌ Kurang Tepat'}</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function soalBerikutnya() {
+    idx++;
+    if (idx < soalAktif.length) { muatSoal(); }
+    else {
+      alert(`🎉 Paket ${namaKisi[kodePaket]} Selesai!\nSkor Eca: ${skor} / 70`);
+      kembaliKeMenu();
+    }
+  }
+</script>
+</body>
+</html>
