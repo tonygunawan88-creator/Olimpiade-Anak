@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Komperasia 3 - Eca</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #e3f2fd; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 520px; margin: 10px auto; padding: 20px; border-radius: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #bbdefb; color: #0d47a1; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .badge-skor { background: #fff9c4; color: #f57f17; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-visual { margin: 12px auto; padding: 10px; background: #f8f9fa; border-radius: 15px; display: inline-block; }
+    .box-visual svg { width: 140px; height: 110px; }
+    .teks-soal { font-size: 18px; font-weight: 600; color: #212121; margin: 12px 0 18px; line-height: 1.5; text-align: left; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2px solid #90caf9; border-radius: 14px; padding: 13px 16px; font-size: 17px; font-weight: bold; color: #1565c0; cursor: pointer; text-align: left; box-shadow: 0 3px 0 #90caf9; transition: 0.15s; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #43a047; box-shadow: 0 3px 0 #43a047; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 3px 0 #e53935; color: #b71c1c; }
+    .input-esai { width: 100%; padding: 14px; font-size: 17px; border: 2px solid #90caf9; border-radius: 14px; margin-bottom: 12px; outline: none; }
+    .btn-cek { background: #ff9800; color: white; border: none; border-radius: 14px; padding: 14px; width: 100%; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #ef6c00; }
+    .box-bahas { display: none; background: #fffde7; border-left: 5px solid #fbc02d; padding: 14px; border-radius: 12px; margin-top: 15px; text-align: left; font-size: 15px; line-height: 1.5; color: #333; }
+    .btn-lanjut { display: none; background: #43a047; color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #2e7d32; }
+    .btn-kembali { background: #78909c; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #546e7a; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="topik-soal">Topik</span>
+    <span class="badge-skor" id="info-skor">Skor: 0</span>
+    <span class="badge" id="nomor-soal">1 / 35</span>
+  </div>
+
+  <div class="box-visual hidden" id="wadah-svg"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+
+  <div class="grid-opsi" id="wadah-opsi"></div>
+
+  <div id="wadah-esai" style="display:none;">
+    <input type="text" id="input-esai" class="input-esai" placeholder="Ketik jawaban Eca di sini...">
+    <button class="btn-cek" id="btn-cek-esai" onclick="cekEsai()">✅ Periksa Jawaban Esai</button>
+  </div>
+
+  <div class="box-bahas" id="box-bahas"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<script>
+  const SVG_GEO = {
+    segitiga2: `<svg viewBox="0 0 120 100"><polygon points="60,10 15,90 105,90" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/><line x1="60" y1="10" x2="60" y2="90" stroke="#e53935" stroke-width="3"/></svg>`,
+    jendela4: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/><line x1="50" y1="10" x2="50" y2="90" stroke="#2e7d32" stroke-width="3"/><line x1="10" y1="50" x2="90" y2="50" stroke="#2e7d32" stroke-width="3"/></svg>`,
+    segitiga5: `<svg viewBox="0 0 120 100"><polygon points="60,10 15,90 105,90" fill="#fff3e0" stroke="#ef6c00" stroke-width="3"/><polygon points="37.5,50 82.5,50 60,90" fill="#ffe0b2" stroke="#ef6c00" stroke-width="2.5"/></svg>`,
+    persegipanjang2: `<svg viewBox="0 0 140 80"><rect x="10" y="10" width="120" height="60" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="3"/><line x1="70" y1="10" x2="70" y2="70" stroke="#6a1b9a" stroke-width="3"/></svg>`
+  };
+    const soalKomperasia = [
+    { t: 'pg', k: 'Pola Bilangan', q: '1. Perhatikan pola bilangan berikut: 2, 5, 4, 7, 6, 9, ... Angka berapakah yang tepat untuk mengisi titik-titik tersebut?', o: ['7', '8', '10', '12'], a: 1, b: 'Aturan bergantian: +3 lalu -1. Dari 6 ke 9 (+3), maka berikutnya 9 - 1 = 8.' },
+    { t: 'pg', k: 'Pola Bilangan', q: '2. Tentukan bilangan berikutnya dari pola: 10, 12, 9, 11, 8, 10, ...', o: ['7', '9', '11', '12'], a: 0, b: 'Aturan bergantian: +2 lalu -3. Dari 8 ke 10 (+2), maka berikutnya 10 - 3 = 7.' },
+    { t: 'pg', k: 'Pola Bilangan', q: '3. Pola angka lompat katak adalah: 1, 5, 3, 7, 5, ... Setelah angka 5, ke angka berapakah katak melompat?', o: ['3', '7', '8', '9'], a: 3, b: 'Aturan bergantian: +4 lalu -2. Setelah 7 ke 5 (-2), maka berikutnya 5 + 4 = 9.' },
+    { t: 'pg', k: 'Pola Bilangan', q: '4. Perhatikan deret angka berikut: 20, 15, 17, 12, 14, ... Angka selanjutnya adalah ....', o: ['9', '11', '16', '19'], a: 0, b: 'Aturan bergantian: -5 lalu +2. Dari 12 ke 14 (+2), maka berikutnya 14 - 5 = 9.' },
+    { t: 'pg', k: 'Pola Bilangan', q: '5. Isi bagian yang kosong: 3, 4, 8, 9, 13, 14, ...', o: ['15', '17', '18', '19'], a: 2, b: 'Aturan bergantian: +1 lalu +4. Dari 13 ke 14 (+1), maka berikutnya 14 + 4 = 18.' },
+    { t: 'pg', k: 'Pattern (English)', q: '6. Look at the number pattern: 4, 7, 6, 9, 8, ... What is the next number?', o: ['7', '10', '11', '12'], a: 2, b: 'Aturan bergantian: +3 lalu -1. Setelah 9 ke 8 (-1), maka berikutnya 8 + 3 = 11.' },
+
+    { t: 'pg', k: 'Soal Cerita Logis', q: '7. Eca memiliki 8 permen. Ibu memberi Eca 5 permen lagi. Lalu Eca memberikan 4 permen kepada Zio. Berapa sisa permen Eca sekarang?', o: ['7', '8', '9', '10'], a: 2, b: 'Langkah 1: 8 + 5 = 13 permen. Langkah 2: 13 - 4 = 9 permen.' },
+    { t: 'pg', k: 'Soal Cerita Logis', q: '8. Di dalam keranjang ada 6 apel merah. Jumlah apel hijau 3 lebih banyak dari apel merah. Berapa jumlah SEMUA apel di dalam keranjang?', o: ['9', '12', '15', '18'], a: 2, b: 'Apel hijau = 6 + 3 = 9. Total semua apel = 6 + 9 = 15 apel.' },
+    { t: 'pg', k: 'Soal Cerita Logis', q: '9. Kakak berumur 12 tahun. Adik berumur 4 tahun lebih muda dari Kakak. Berapa jumlah umur Kakak dan Adik sekarang?', o: ['8 tahun', '16 tahun', '20 tahun', '24 tahun'], a: 2, b: 'Umur Adik = 12 - 4 = 8 tahun. Jumlah umur keduanya = 12 + 8 = 20 tahun.' },
+    { t: 'pg', k: 'Soal Cerita Logis', q: '10. Di sebuah bus ada 15 penumpang. Di halte pertama turun 6 orang, lalu naik 4 orang. Berapa banyak penumpang di dalam bus sekarang?', o: ['11 orang', '13 orang', '17 orang', '25 orang'], a: 1, b: '15 - 6 = 9 orang, lalu naik 4 menjadi 9 + 4 = 13 orang.' },
+    { t: 'pg', k: 'Soal Cerita Logis', q: '11. Budi punya 7 kelereng. Kelereng Andi 2 lebih sedikit dari Budi. Kelereng Ciko 5 lebih banyak dari Andi. Berapa banyak kelereng Ciko?', o: ['5', '9', '10', '14'], a: 2, b: 'Andi = 7 - 2 = 5. Ciko = 5 + 5 = 10 kelereng.' },
+    { t: 'pg', k: 'Word Problem (English)', q: '12. Sarah has 10 stickers. She gives 3 stickers to Tom, and then she buys 6 more stickers. How many stickers does Sarah have now?', o: ['7', '11', '13', '19'], a: 2, b: '10 - 3 = 7 stiker, lalu beli lagi 6 menjadi 7 + 6 = 13 stiker.' },
+
+    { t: 'pg', k: 'Strategi Berpikir', q: '13. Hitung dengan cepat hasil dari: 3 + 8 + 7 + 2 = ...', o: ['18', '19', '20', '21'], a: 2, b: 'Kelompokkan pasangan 10: (3 + 7) + (8 + 2) = 10 + 10 = 20.' },
+    { t: 'pg', k: 'Strategi Berpikir', q: '14. Berapakah nilai A jika A + A + 4 = 14?', o: ['4', '5', '6', '10'], a: 1, b: 'A + A = 14 - 4 = 10. Angka kembar yang dijumlahkan jadi 10 adalah 5 + 5, jadi A = 5.' },
+    { t: 'pg', k: 'Strategi Berpikir', q: '15. Jika ★ + ★ = 12 dan ★ + ▲ = 10, maka nilai ▲ adalah ....', o: ['4', '5', '6', '8'], a: 0, b: 'Karena ★ + ★ = 12, maka ★ = 6. Lalu 6 + ▲ = 10, jadi ▲ = 4.' },
+    { t: 'pg', k: 'Strategi Berpikir', q: '16. Berapakah hasil dari 19 - 7 + 1 - 3 = ...', o: ['8', '9', '10', '12'], a: 2, b: 'Gabungkan yang mudah: (19 + 1) - (7 + 3) = 20 - 10 = 10.' },
+    { t: 'pg', k: 'Strategi Berpikir', q: '17. Angka berapakah yang harus menggantikan tanda tanya agar seimbang? 9 + 6 = 10 + ?', o: ['4', '5', '6', '15'], a: 1, b: '9 + 6 = 15, maka 10 + 5 = 15. Jadi tandanya adalah 5.' },
+    { t: 'pg', k: 'Strategy (English)', q: '18. Find the missing number to make the equation true: 8 + 7 = 9 + ?', o: ['5', '6', '7', '8'], a: 1, b: '8 + 7 = 15, maka 9 + 6 = 15. Angka yang hilang adalah 6.' },
+    { t: 'pg', k: 'Bangun Datar', svg: SVG_GEO.segitiga2, q: '19. Perhatikan gambar segitiga besar yang dibelah garis merah di tengah. Ada berapa TOTAL semua segitiga yang bisa dilihat?', o: ['1', '2', '3', '4'], a: 2, b: 'Ada 2 segitiga kecil (kiri dan kanan) + 1 segitiga besar gabungan = 3 segitiga.' },
+    { t: 'pg', k: 'Bangun Datar', svg: SVG_GEO.jendela4, q: '20. Perhatikan gambar jendela yang terdiri dari 4 kotak kecil. Ada berapa TOTAL semua persegi (kecil dan besar) pada gambar tersebut?', o: ['4', '5', '6', '8'], a: 1, b: 'Ada 4 persegi kecil + 1 persegi besar di bagian luar = 5 persegi.' },
+    { t: 'pg', k: 'Bangun Datar', svg: SVG_GEO.segitiga5, q: '21. Perhatikan tumpukan segitiga pada gambar di atas! Ada berapa TOTAL semua segitiga yang terbentuk?', o: ['3', '4', '5', '6'], a: 2, b: 'Ada 3 segitiga kecil di sudut + 1 segitiga terbalik di tengah + 1 segitiga besar luar = 5 segitiga.' },
+    { t: 'pg', k: 'Bangun Datar', svg: SVG_GEO.persegipanjang2, q: '22. Dua buah persegi ditempel bersebelahan mendatar seperti gambar. Ada berapa banyak PERSEGI PANJANG (termasuk persegi) yang terbentuk?', o: ['1', '2', '3', '4'], a: 2, b: 'Ada 2 kotak kecil (kiri & kanan) + 1 persegi panjang besar gabungan = 3 bangun.' },
+    { t: 'pg', k: 'Bangun Datar', q: '23. Untuk membuat 2 buah segitiga yang terpisah menggunakan batang korek api, paling sedikit dibutuhkan berapa batang korek api?', o: ['4 batang', '5 batang', '6 batang', '7 batang'], a: 2, b: '1 segitiga butuh 3 batang. Karena 2 segitiga terpisah, butuh 3 + 3 = 6 batang korek api.' },
+    { t: 'pg', k: 'Geometry (English)', svg: SVG_GEO.persegipanjang2, q: '24. A big square is cut in half into 2 equal rectangles. How many RECTANGLES (including the big shape) can you count in total?', o: ['1', '2', '3', '4'], a: 2, b: '2 bagian kecil (kiri & kanan) + 1 bangun besar gabungan = 3 persegi panjang.' },
+
+    { t: 'pg', k: 'Working Backward', q: '25. Aku adalah sebuah bilangan. Jika aku ditambah 4, hasilnya menjadi 11. Bilangan berapakah aku?', o: ['6', '7', '8', '15'], a: 1, b: 'Berpikir mundur (balik tandanya): 11 - 4 = 7.' },
+    { t: 'pg', k: 'Working Backward', q: '26. Eca memikirkan sebuah angka. Jika angka itu dikurangi 5, hasilnya adalah 8. Angka berapa yang dipikirkan Eca?', o: ['3', '12', '13', '14'], a: 2, b: 'Berpikir mundur (balik tandanya): 8 + 5 = 13.' },
+    { t: 'pg', k: 'Working Backward', q: '27. Di dalam kotak ada beberapa pensil. Ibu memasukkan 6 pensil lagi, lalu Eca mengambil 2 pensil. Sekarang ada 10 pensil. Berapa pensil mula-mula?', o: ['4', '6', '8', '14'], a: 1, b: 'Hitung mundur dari belakang: 10 + 2 (yang diambil) - 6 (yang dimasukkan) = 6 pensil.' },
+    { t: 'pg', k: 'Working Backward', q: '28. Sebuah bilangan ditambah 3, lalu ditambah lagi 5, hasil akhirnya adalah 16. Berapakah bilangan awal tersebut?', o: ['6', '7', '8', '9'], a: 2, b: 'Hitung mundur: 16 - 5 - 3 = 8.' },
+    { t: 'pg', k: 'Working Backward', q: '29. Di atas meja ada beberapa kue. Zio memakan 3 kue, lalu Ayah memakan 4 kue. Sisa kue tinggal 5 kue. Berapa banyak kue sebelum dimakan?', o: ['8 kue', '10 kue', '12 kue', '14 kue'], a: 2, b: 'Kembalikan semua kue yang dimakan: 5 + 4 + 3 = 12 kue.' },
+    { t: 'pg', k: 'Working Backward', q: '30. Dina membeli beberapa balon. Di jalan, 2 balon meletus. Sampai di rumah, Kakak memberi 3 balon baru. Sekarang Dina punya 9 balon. Berapa balon awalnya?', o: ['6', '8', '10', '14'], a: 1, b: 'Hitung mundur: 9 - 3 (pemberian kakak) + 2 (yang meletus) = 8 balon.' },
+
+    { t: 'esai', k: 'Esai 1 - Pola Bilangan', q: '31. Lengkapi dua angka berikutnya dari pola bilangan berikut: 5, 9, 7, 11, 9, 13, ..., ... (Contoh ketik: 11 dan 15)', kunci: ['11 dan 15', '11, 15', '11 15'], b: 'Kunci: 11 dan 15. Aturannya +4 lalu -2. Setelah 13 adalah 13 - 2 = 11, lalu 11 + 4 = 15.' },
+    { t: 'esai', k: 'Esai 2 - Soal Cerita', q: '32. Di taman ada 5 kupu-kupu kuning. Jumlah kupu-kupu putih 4 lebih banyak dari kupu-kupu kuning. Berapa jumlah SELURUH kupu-kupu di taman itu?', kunci: ['14', '14 kupu-kupu'], b: 'Kunci: 14. Kupu-kupu putih = 5 + 4 = 9. Total seluruhnya = 5 + 9 = 14 kupu-kupu.' },
+    { t: 'esai', k: 'Esai 3 - Strategi', q: '33. Hitunglah hasil penjumlahan berikut dengan cepat: 1 + 4 + 9 + 6 + 5 = ...', kunci: ['25'], b: 'Kunci: 25. Kelompokkan pasangan 10: (1 + 9) + (4 + 6) + 5 = 10 + 10 + 5 = 25.' },
+    { t: 'esai', k: 'Esai 4 - Mundur', q: '34. Eca punya sejumlah buku cerita. Saat ulang tahun dapat hadiah 5 buku, lalu meminjamkan 3 buku ke teman. Sekarang ada 12 buku. Berapa buku Eca mula-mula?', kunci: ['10', '10 buku'], b: 'Kunci: 10. Hitung mundur: 12 + 3 (dipinjamkan) - 5 (hadiah) = 10 buku.' },
+    { t: 'esai', k: 'Essay 5 (English)', q: '35. Tom thinks of a number. When he adds 6 to the number and then subtracts 2, the final result is 14. What is Tom\'s starting number?', kunci: ['10'], b: 'Kunci: 10. Work backward: 14 + 2 - 6 = 10.' }
+  ];
+    let idx = 0, skor = 0, terjawab = false;
+
+  function ucapkanEca(teks) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.05; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+
+  function muatSoal() {
+    terjawab = false;
+    const s = soalKomperasia[idx];
+    document.getElementById('topik-soal').innerText = s.k;
+    document.getElementById('nomor-soal').innerText = `${idx + 1} / ${soalKomperasia.length}`;
+    document.getElementById('teks-soal').innerText = s.q;
+    document.getElementById('box-bahas').style.display = 'none';
+    document.getElementById('btn-lanjut').style.display = 'none';
+
+    const wadahSvg = document.getElementById('wadah-svg');
+    if (s.svg) { wadahSvg.innerHTML = s.svg; wadahSvg.classList.remove('hidden'); }
+    else { wadahSvg.innerHTML = ''; wadahSvg.classList.add('hidden'); }
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    const wadahEsai = document.getElementById('wadah-esai');
+    wadahOpsi.innerHTML = '';
+
+    if (s.t === 'pg') {
+      wadahOpsi.style.display = 'flex';
+      wadahEsai.style.display = 'none';
+      const huruf = ['A', 'B', 'C', 'D'];
+      s.o.forEach((teks, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = `${huruf[i]}. ${teks}`;
+        btn.onclick = () => cekPG(i, btn);
+        wadahOpsi.appendChild(btn);
+      });
+    } else {
+      wadahOpsi.style.display = 'none';
+      wadahEsai.style.display = 'block';
+      document.getElementById('input-esai').value = '';
+      document.getElementById('btn-cek-esai').disabled = false;
+    }
+  }
+
+  function cekPG(pilihan, btn) {
+    if (terjawab) return;
+    terjawab = true;
+    const s = soalKomperasia[idx];
+    const semuaBtn = document.querySelectorAll('.btn-opsi');
+    if (pilihan === s.a) {
+      btn.classList.add('benar');
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      btn.classList.add('salah');
+      semuaBtn[s.a].classList.add('benar');
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>💡 Pembahasan:</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function cekEsai() {
+    if (terjawab) return;
+    const jawabanUser = document.getElementById('input-esai').value.trim().toLowerCase();
+    if (!jawabanUser) { alert('Ketik jawabannya dulu ya Eca!'); return; }
+    terjawab = true;
+    document.getElementById('btn-cek-esai').disabled = true;
+    const s = soalKomperasia[idx];
+    const isBenar = s.kunci.some(k => jawabanUser.includes(k.toLowerCase()));
+
+    if (isBenar) {
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>${isBenar ? '✅ Jawaban Eca Tepat!' : '❌ Kurang Tepat'}</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function soalBerikutnya() {
+    idx++;
+    if (idx < soalKomperasia.length) { muatSoal(); }
+    else {
+      document.getElementById('layar-kuis').innerHTML = `
+        <h1 style="color:#1565c0;">🏆 Latihan Final Selesai! 🏆</h1>
+        <p style="font-size:18px;">Total Skor Eca: <strong>${skor} / ${soalKomperasia.length * 10}</strong></p>
+        <p style="color:#555;">Terus semangat berlatih ya Eca, semoga juara di Final Provinsi Komperasia 3!</p>
+        <button class="btn-lanjut" style="display:block;" onclick="location.reload()">Ulangi Latihan 🔄</button>
+        <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+      `;
+    }
+  }
+
+  window.onload = muatSoal;
+</script>
+</body>
+</html>
