@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediksi Sains Komperasia 3 - Eca (30 Soal)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #e0f2f1; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 520px; margin: 10px auto; padding: 20px; border-radius: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #b2dfdb; color: #004d40; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .badge-skor { background: #fff9c4; color: #f57f17; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-visual { margin: 10px auto; padding: 10px; background: #fafafa; border: 1.5px solid #eee; border-radius: 15px; display: inline-block; }
+    .box-visual svg { width: 250px; height: 115px; }
+    .teks-soal { font-size: 16.5px; font-weight: 600; color: #212121; margin: 12px 0 18px; line-height: 1.5; text-align: left; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2px solid #4db6ac; border-radius: 14px; padding: 12px 15px; font-size: 15.5px; font-weight: bold; color: #00695c; cursor: pointer; text-align: left; box-shadow: 0 3px 0 #4db6ac; line-height: 1.4; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #2e7d32; box-shadow: 0 3px 0 #2e7d32; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 3px 0 #e53935; color: #b71c1c; }
+    .input-esai { width: 100%; padding: 14px; font-size: 16px; border: 2px solid #4db6ac; border-radius: 14px; margin-bottom: 12px; outline: none; }
+    .btn-cek { background: #00897b; color: white; border: none; border-radius: 14px; padding: 14px; width: 100%; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #00695c; }
+    .box-bahas { display: none; background: #fffde7; border-left: 5px solid #fbc02d; padding: 14px; border-radius: 12px; margin-top: 15px; text-align: left; font-size: 15px; line-height: 1.5; color: #212121; }
+    .btn-lanjut { display: none; background: #2e7d32; color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #1b5e20; }
+    .btn-kembali { background: #78909c; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #546e7a; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="topik-soal">Kisi-Kisi</span>
+    <span class="badge-skor" id="info-skor">Skor: 0</span>
+    <span class="badge" id="nomor-soal">1 / 30</span>
+  </div>
+
+  <div class="box-visual hidden" id="wadah-svg"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+
+  <div id="wadah-esai" style="display:none;">
+    <input type="text" id="input-esai" class="input-esai" placeholder="Ketik jawaban Eca di sini...">
+    <button class="btn-cek" id="btn-cek-esai" onclick="cekEsai()">✅ Periksa Jawaban Esai</button>
+  </div>
+
+  <div class="box-bahas" id="box-bahas"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<script>
+  const SVG_KISI = {
+    tabelTanaman: `<svg viewBox="0 0 260 110"><rect x="5" y="5" width="250" height="100" fill="#fff" stroke="#00695c" stroke-width="2"/><line x1="5" y1="30" x2="255" y2="30" stroke="#00695c" stroke-width="1.5"/><line x1="5" y1="55" x2="255" y2="55" stroke="#00695c"/><line x1="5" y1="80" x2="255" y2="80" stroke="#00695c"/><line x1="55" y1="5" x2="55" y2="105" stroke="#00695c"/><line x1="120" y1="5" x2="120" y2="105" stroke="#00695c"/><line x1="185" y1="5" x2="185" y2="105" stroke="#00695c"/><text x="30" y="22" font-size="11" text-anchor="middle" font-weight="bold">Pot</text><text x="87" y="22" font-size="11" text-anchor="middle" font-weight="bold">Air</text><text x="152" y="22" font-size="11" text-anchor="middle" font-weight="bold">Cahaya</text><text x="220" y="22" font-size="11" text-anchor="middle" font-weight="bold">Hasil</text><text x="30" y="47" font-size="11" text-anchor="middle">Pot A</text><text x="87" y="47" font-size="11" text-anchor="middle">Disiram</text><text x="152" y="47" font-size="11" text-anchor="middle">Terang</text><text x="220" y="47" font-size="11" text-anchor="middle" fill="#2e7d32" font-weight="bold">Subur</text><text x="30" y="72" font-size="11" text-anchor="middle">Pot B</text><text x="87" y="72" font-size="11" text-anchor="middle">Disiram</text><text x="152" y="72" font-size="11" text-anchor="middle">Gelap</text><text x="220" y="72" font-size="11" text-anchor="middle" fill="#ef6c00" font-weight="bold">Pucat</text><text x="30" y="97" font-size="11" text-anchor="middle">Pot C</text><text x="87" y="97" font-size="11" text-anchor="middle">Tidak</text><text x="152" y="97" font-size="11" text-anchor="middle">Terang</text><text x="220" y="97" font-size="11" text-anchor="middle" fill="#c62828" font-weight="bold">Mati</text></svg>`,
+    tabelBenda: `<svg viewBox="0 0 260 110"><rect x="5" y="5" width="250" height="100" fill="#fff" stroke="#1565c0" stroke-width="2"/><line x1="5" y1="30" x2="255" y2="30" stroke="#1565c0" stroke-width="1.5"/><line x1="5" y1="55" x2="255" y2="55" stroke="#1565c0"/><line x1="5" y1="80" x2="255" y2="80" stroke="#1565c0"/><line x1="75" y1="5" x2="75" y2="105" stroke="#1565c0"/><line x1="165" y1="5" x2="165" y2="105" stroke="#1565c0"/><text x="40" y="22" font-size="11" text-anchor="middle" font-weight="bold">Benda</text><text x="120" y="22" font-size="11" text-anchor="middle" font-weight="bold">Tekstur</text><text x="210" y="22" font-size="11" text-anchor="middle" font-weight="bold">Di Air</text><text x="40" y="47" font-size="11" text-anchor="middle">Batu</text><text x="120" y="47" font-size="11" text-anchor="middle">Keras</text><text x="210" y="47" font-size="11" text-anchor="middle">Tenggelam</text><text x="40" y="72" font-size="11" text-anchor="middle">Spons</text><text x="120" y="72" font-size="11" text-anchor="middle">Lunak</text><text x="210" y="72" font-size="11" text-anchor="middle">Mengapung</text><text x="40" y="97" font-size="11" text-anchor="middle">Kayu</text><text x="120" y="97" font-size="11" text-anchor="middle">Keras</text><text x="210" y="97" font-size="11" text-anchor="middle">Mengapung</text></svg>`,
+    bayanganSore: `<svg viewBox="0 0 240 95"><rect x="114" y="30" width="12" height="50" fill="#5d4037"/><ellipse cx="60" cy="80" rx="45" ry="6" fill="#90a4ae"/><text x="60" y="68" font-size="11" text-anchor="middle" font-weight="bold" fill="#37474f">Bayangan (Barat)</text><text x="195" y="35" font-size="22" text-anchor="middle">☀️</text><text x="195" y="55" font-size="10" text-anchor="middle" font-weight="bold">Timur (Pagi)</text></svg>`,
+    tabelHewan: `<svg viewBox="0 0 260 110"><rect x="5" y="5" width="250" height="100" fill="#fff" stroke="#6a1b9a" stroke-width="2"/><line x1="5" y1="30" x2="255" y2="30" stroke="#6a1b9a" stroke-width="1.5"/><line x1="5" y1="55" x2="255" y2="55" stroke="#6a1b9a"/><line x1="5" y1="80" x2="255" y2="80" stroke="#6a1b9a"/><line x1="80" y1="5" x2="80" y2="105" stroke="#6a1b9a"/><line x1="170" y1="5" x2="170" y2="105" stroke="#6a1b9a"/><text x="42" y="22" font-size="11" text-anchor="middle" font-weight="bold">Hewan</text><text x="125" y="22" font-size="11" text-anchor="middle" font-weight="bold">Makanan</text><text x="212" y="22" font-size="11" text-anchor="middle" font-weight="bold">Alat Gerak</text><text x="42" y="47" font-size="11" text-anchor="middle">Elang</text><text x="125" y="47" font-size="11" text-anchor="middle">Daging</text><text x="212" y="47" font-size="11" text-anchor="middle">Sayap</text><text x="42" y="72" font-size="11" text-anchor="middle">Kelinci</text><text x="125" y="72" font-size="11" text-anchor="middle">Tumbuhan</text><text x="212" y="72" font-size="11" text-anchor="middle">Kaki</text><text x="42" y="97" font-size="11" text-anchor="middle">Kelelawar</text><text x="125" y="97" font-size="11" text-anchor="middle">Buah/Serangga</text><text x="212" y="97" font-size="11" text-anchor="middle">Sayap</text></svg>`
+  };
+    const soalKisiSains = [
+    // KISI 1: Kebutuhan Makhluk Hidup & Sebab-Akibat
+    { t: 'pg', k: 'Kisi 1: Makhluk Hidup', q: '1. Eca meletakkan tanaman mawar di dalam lemari tertutup yang gelap selama seminggu, namun tetap disiram setiap hari. Setelah seminggu, daun mawar menguning dan layu. Penyebab utama hal tersebut adalah ....', o: ['tanaman terlalu banyak diberi air', 'tanaman tidak mendapatkan cahaya matahari untuk membuat makanan', 'udara di dalam lemari terlalu dingin', 'pot bunga ukurannya terlalu kecil'], a: 1, b: 'Meski disiram air, tumbuhan tetap membutuhkan cahaya matahari untuk fotosintesis (membuat makanan).' },
+    { t: 'pg', k: 'Kisi 1: Makhluk Hidup', q: '2. Ikan mas yang dipelihara di akuarium tiba-tiba melompat-lompat ke permukaan air dan terlihat lemas karena mesin gelembung udara (aerator) mati. Hal ini membuktikan bahwa ikan membutuhkan ....', o: ['cahaya lampu yang terang', 'oksigen (udara) yang terlarut di dalam air untuk bernapas', 'batu kerikil di dasar akuarium', 'teman ikan yang lebih banyak'], a: 1, b: 'Mesin aerator menyuplai oksigen ke dalam air agar insang ikan bisa bernapas dengan baik.' },
+    { t: 'pg', k: 'Kisi 1: Makhluk Hidup', q: '3. Di sebuah sawah terdapat rantai makanan: Padi -> Tikus -> Ular -> Elang. Jika petani membasmi semua ular di sawah tersebut, akibat yang paling cepat terjadi adalah ....', o: ['jumlah padi semakin melimpah', 'jumlah tikus meningkat pesat dan merusak padi', 'jumlah elang bertambah banyak', 'tikus berubah menjadi pemakan daging'], a: 1, b: 'Karena pemangsanya (ular) hilang, tikus akan berkembang biak sangat banyak dan memakan padi.' },
+    { t: 'pg', k: 'Kisi 1: Makhluk Hidup', q: '4. Seekor kura-kura langsung memasukkan kepala dan kakinya ke dalam tempurung yang keras saat didekati anjing. Perilaku ini menunjukkan ciri makhluk hidup yaitu ....', o: ['tumbuh menjadi lebih besar', 'berkembang biak menghasilkan anak', 'peka terhadap rangsang (melindungi diri dari bahaya)', 'membutuhkan air untuk minum'], a: 2, b: 'Menarik diri ke dalam tempurung saat ada ancaman adalah bentuk kepekaan terhadap rangsang untuk melindungi diri.' },
+    { t: 'pg', k: 'Kisi 1: Makhluk Hidup', q: '5. Pada musim kemarau panjang, pohon jati menggugurkan seluruh daunnya hingga tampak gundul. Tujuan pohon jati melakukan hal tersebut adalah ....', o: ['agar terlihat seperti pohon mati', 'mengurangi penguapan air sehingga pohon tidak kekeringan', 'supaya ulat tidak mau hinggap', 'agar akarnya bisa tumbuh ke atas tanah'], a: 1, b: 'Air menguap lewat daun. Dengan menggugurkan daun saat kemarau, pohon jati menghemat cadangan air di batangnya.' },
+
+    // KISI 2: Perubahan Energi Sehari-hari
+    { t: 'pg', k: 'Kisi 2: Perubahan Energi', q: '6. Ibu menanak nasi menggunakan rice cooker (penanak nasi listrik) dan menyetrika baju seragam Eca. Kedua alat tersebut memiliki persamaan perubahan energi, yaitu ....', o: ['energi listrik menjadi energi gerak', 'energi listrik menjadi energi panas', 'energi panas menjadi energi cahaya', 'energi gerak menjadi energi bunyi'], a: 1, b: 'Baik rice cooker maupun setrika sama-sama mengubah energi listrik menjadi energi panas.' },
+    { t: 'pg', k: 'Kisi 2: Perubahan Energi', q: '7. Eca membandingkan dua alat di rumah: (1) Kipas angin dan (2) Blender. Manakah pernyataan yang benar mengenai perubahan energi pada kedua alat tersebut?', o: ['keduanya mengubah energi listrik menjadi energi gerak', 'kipas mengubah listrik jadi panas, blender jadi bunyi', 'keduanya mengubah energi gerak menjadi energi listrik', 'kipas memakai energi cahaya, blender memakai energi angin'], a: 0, b: 'Kipas angin memutar baling-baling dan blender memutar pisau; keduanya mengubah energi listrik menjadi energi gerak.' },
+    { t: 'pg', k: 'Kisi 2: Perubahan Energi', q: '8. Di atap rumah modern terpasang panel surya. Saat siang hari yang terik, lampu di dalam rumah dapat menyala menggunakan energi dari panel surya tersebut. Urutan perubahan energinya adalah ....', o: ['energi angin -> energi gerak -> energi cahaya', 'energi cahaya matahari -> energi listrik -> energi cahaya', 'energi panas -> energi bunyi -> energi gerak', 'energi kimia -> energi gerak -> energi panas'], a: 1, b: 'Panel surya menangkap cahaya matahari menjadi energi listrik, lalu menyalakan lampu (energi cahaya).' },
+    { t: 'pg', k: 'Kisi 2: Perubahan Energi', q: '9. Zio memukul drum dengan stik pemukul sehingga terdengar suara "DUM!" yang keras. Perubahan energi yang terjadi saat Zio memukul drum adalah ....', o: ['energi bunyi menjadi energi gerak', 'energi gerak menjadi energi bunyi', 'energi listrik menjadi energi bunyi', 'energi panas menjadi energi gerak'], a: 1, b: 'Gerakan tangan memukul permukaan drum (energi gerak) menghasilkan getaran suara (energi bunyi).' },
+    { t: 'pg', k: 'Kisi 2: Perubahan Energi', q: '10. Lampu senter yang diisi baterai baru dapat menyala terang saat tombolnya digeser ke posisi ON. Sumber energi yang tersimpan di dalam baterai adalah ....', o: ['energi gerak', 'energi kimia', 'energi angin', 'energi bunyi'], a: 1, b: 'Di dalam baterai tersimpan energi kimia yang diubah menjadi energi listrik lalu energi cahaya pada senter.' },
+
+    // KISI 3: Penalaran Ilmiah Peristiwa Alam
+    { t: 'pg', k: 'Kisi 3: Peristiwa Alam', svg: SVG_KISI.bayanganSore, q: '11. Pada pukul 07.30 pagi, Eca berdiri di halaman sekolah dan melihat bayangannya jatuh ke arah BARAT. Jika Eca berdiri di tempat yang sama pada pukul 16.30 sore, ke arah manakah bayangannya jatuh?', o: ['tetap ke arah barat', 'berubah ke arah timur', 'tepat di bawah telapak kakinya', 'bayangannya hilang karena matahari panas'], a: 1, b: 'Sore hari matahari berada di sebelah barat, sehingga bayangan jatuh ke arah berlawanan yaitu TIMUR.' },
+    { t: 'pg', k: 'Kisi 3: Peristiwa Alam', q: '12. Saat hujan turun di siang hari yang masih ada sinar matahari, sering muncul pelangi melengkung indah di langit. Peristiwa alam ini terjadi karena ....', o: ['awan menyerap cat warna dari bumi', 'cahaya matahari dibiaskan (diuraikan) oleh titik-titik air hujan', 'bulan memantulkan cahaya ke awan gelap', 'angin kencang meniup debu berwarna'], a: 1, b: 'Tetesan air hujan bertindak seperti prisma yang membiaskan cahaya putih matahari menjadi 7 warna pelangi.' },
+    { t: 'pg', k: 'Kisi 3: Peristiwa Alam', q: '13. Rina menaruh es batu di dalam gelas di atas meja. Setelah 15 menit, dinding luar gelas menjadi basah penuh titik-titik air padahal gelas tidak bocor. Titik-titik air di luar gelas itu berasal dari ....', o: ['air es yang merembes menembus kaca gelas', 'uap air di udara sekitar gelas yang mendingin dan mengembun', 'keringat yang keluar dari meja kayu', 'cahaya matahari yang mencairkan kaca'], a: 1, b: 'Udara di sekitar kita mengandung uap air. Saat menyentuh dinding gelas yang dingin, uap air berubah menjadi titik air (mengembun).' },
+    { t: 'pg', k: 'Kisi 3: Peristiwa Alam', q: '14. Ayah menyalakan senter ke arah tiga benda secara bergantian: buku tebal, papan kayu, dan kaca jendela bening. Benda manakah yang TIDAK menghasilkan bayangan gelap di dinding belakangnya?', o: ['buku tebal', 'papan kayu', 'kaca jendela bening', 'semua benda menghasilkan bayangan hitam pekat'], a: 2, b: 'Kaca bening adalah benda transparan yang meneruskan cahaya senter, sehingga tidak menghalangi cahaya.' },
+    { t: 'pg', k: 'Kisi 3: Peristiwa Alam', q: '15. Malam ini langit sangat cerah dan terlihat bulan berbentuk bulat penuh bersinar terang (bulan purnama). Mengapa bulan bisa tampak bersinar terang di malam hari?', o: ['karena bulan memiliki api seperti matahari', 'karena bulan memantulkan cahaya dari matahari', 'karena lampu-lampu kota menyinari bulan', 'karena bintang berkumpul di dalam bulan'], a: 1, b: 'Bulan adalah benda langit gelap yang tidak punya cahaya sendiri; ia hanya memantulkan sinar matahari ke bumi.' },
+      // KISI 4: Pengelompokan Benda Berdasarkan >1 Sifat Fisik
+    { t: 'pg', k: 'Kisi 4: Sifat Benda', q: '16. Eca mengelompokkan benda-benda di rumah. Ia mencari benda yang memiliki DUA sifat sekaligus: (1) permukaannya keras dan (2) tenggelam jika dimasukkan ke dalam air. Benda manakah yang harus dipilih Eca?', o: ['bola plastik dan gabus', 'kunci besi dan batu kerikil', 'spons cuci piring dan kapas', 'balok kayu kering dan daun'], a: 1, b: 'Kunci besi dan batu kerikil memiliki tekstur keras sekaligus massa jenis lebih berat dari air sehingga tenggelam.' },
+    { t: 'pg', k: 'Kisi 4: Sifat Benda', q: '17. Ibu membutuhkan bahan untuk membuat jas hujan. Bahan tersebut harus memiliki DUA sifat fisik yaitu: (1) lentur/mudah dilipat dan (2) kedap air (tidak tembus air). Bahan yang paling tepat adalah ....', o: ['kertas koran', 'lembaran plastik', 'kain handuk katun', 'kardus tebal'], a: 1, b: 'Plastik bersifat lentur mudah dibentuk sekaligus kedap/tahan air, berbeda dengan kertas atau kain yang menyerap air.' },
+    { t: 'pg', k: 'Kisi 4: Sifat Benda', q: '18. Perhatikan benda-benda berikut: penghapus karet, penggaris besi, sendok logam, dan gelang karet. Jika dikelompokkan berdasarkan sifat LENTUR dan TIDAK MENGHANTARKAN PANAS, benda yang masuk kelompok ini adalah ....', o: ['penggaris besi dan sendok logam', 'penghapus karet dan gelang karet', 'sendok logam dan gelang karet', 'semua benda di atas'], a: 1, b: 'Penghapus dan gelang terbuat dari karet yang lentur serta merupakan isolator (tidak menghantarkan panas).' },
+    { t: 'pg', k: 'Kisi 4: Sifat Benda', q: '19. Akuarium ikan hias dibuat dari kaca, bukan dari kayu. Alasan pemilihan kaca adalah karena kaca memiliki dua sifat fisik penting untuk akuarium, yaitu ....', o: ['lentur dan mudah pecah', 'kedap air (tidak bocor) dan tembus pandang (transparan)', 'ringan dan mudah terbakar', 'kasar dan menyerap air'], a: 1, b: 'Kaca menahan air agar tidak tumpah (kedap air) sekaligus bening sehingga ikan di dalamnya bisa dilihat.' },
+    { t: 'pg', k: 'Kisi 4: Sifat Benda', q: '20. Benda-benda berikut: (A) Kelereng kaca, (B) Bola pingpong, (C) Balon tiup, (D) Batu bata. Manakah pasangan benda yang sama-sama berbentuk BOLA (bulat) tetapi memiliki BERAT yang sangat berbeda (satu berat tenggelam, satu ringan mengapung)?', o: ['(A) Kelereng kaca dan (B) Bola pingpong', '(C) Balon tiup dan (D) Batu bata', '(A) Kelereng kaca dan (D) Batu bata', '(B) Bola pingpong dan (C) Balon tiup'], a: 0, b: 'Kelereng kaca dan bola pingpong sama-sama berbentuk bola, tetapi kelereng berat (tenggelam) dan bola pingpong ringan (mengapung).' },
+
+    // KISI 5: Kesimpulan Logis dari Gambar atau Tabel
+    { t: 'pg', k: 'Kisi 5: Baca Tabel', svg: SVG_KISI.tabelTanaman, q: '21. Perhatikan tabel percobaan tanaman Eca di atas! Kesimpulan logis yang paling tepat berdasarkan hasil pengamatan pada Pot A, Pot B, dan Pot C adalah ....', o: ['tanaman bisa hidup subur tanpa air asalkan ada cahaya', 'tanaman membutuhkan air dan cahaya matahari sekaligus agar tumbuh subur', 'tanaman di tempat gelap tumbuh lebih subur dari tempat terang', 'air tidak berpengaruh sama sekali pada pertumbuhan tanaman'], a: 1, b: 'Terlihat pada Pot A: hanya pot yang mendapat Air + Cahaya yang tumbuh Subur. Kekurangan salah satunya membuat pucat atau mati.' },
+    { t: 'pg', k: 'Kisi 5: Baca Tabel', svg: SVG_KISI.tabelBenda, q: '22. Perhatikan tabel sifat tiga benda di atas! Berdasarkan tabel tersebut, pernyataan yang benar adalah ....', o: ['semua benda yang bertekstur keras pasti tenggelam di air', 'kayu bertekstur keras tetapi tetap mengapung di air', 'spons bertekstur keras dan tenggelam di air', 'batu dan kayu memiliki sifat di air yang sama'], a: 1, b: 'Pada baris ke-3 tabel terlihat Kayu teksturnya Keras, namun di air posisinya Mengapung.' },
+    { t: 'pg', k: 'Kisi 5: Baca Tabel', svg: SVG_KISI.tabelHewan, q: '23. Perhatikan tabel hewan di atas! Persamaan yang dimiliki oleh Elang dan Kelelawar berdasarkan tabel tersebut adalah ....', o: ['keduanya memakan daging', 'keduanya bergerak menggunakan kaki', 'keduanya memiliki alat gerak berupa sayap', 'keduanya memakan tumbuhan'], a: 2, b: 'Kolom Alat Gerak menunjukkan Elang dan Kelelawar sama-sama menggunakan Sayap untuk terbang.' },
+    { t: 'pg', k: 'Kisi 5: Baca Tabel', q: '24. Dalam sebuah tabel pengamatan cuaca selama 5 hari: Senin (Cerah), Selasa (Cerah), Rabu (Hujan), Kamis (Berawan), Jumat (Hujan). Pada hari apa saja pakaian yang dijemur di luar rumah paling cepat kering?', o: ['Rabu dan Jumat', 'Senin dan Selasa', 'Rabu dan Kamis', 'Kamis dan Jumat'], a: 1, b: 'Pakaian paling cepat kering saat cuaca cerah (panas matahari penuh), yaitu pada hari Senin dan Selasa.' },
+    { t: 'pg', k: 'Kisi 5: Baca Tabel', q: '25. Tabel kecepatan mobil mainan di 3 permukaan lantai: Lantai Keramik Licin (Sangat Cepat), Lantai Kayu (Sedang), Karpet Berbulu Kasar (Lambat). Kesimpulan dari tabel tersebut adalah ....', o: ['permukaan kasar mempercepat gerak mobil', 'semakin licin permukaan lantai, semakin cepat mobil melaju', 'mobil mainan tidak bisa bergerak di lantai keramik', 'karpet berbulu tidak memiliki gaya gesek'], a: 1, b: 'Permukaan licin memiliki gaya gesek kecil sehingga mobil mainan melaju paling cepat.' },
+
+    // 5 SOAL ESAI (1 PER KISI-KISI)
+    { t: 'esai', k: 'Esai 1 - Kisi 1', q: '26. (Esai 1) Zio menaruh belalang di dalam toples kaca yang ditutup rapat tanpa lubang udara sama sekali, meskipun di dalamnya sudah diberi daun segar. Apa yang akan terjadi pada belalang keesokan harinya dan mengapa?', kunci: ['mati', 'lemas', 'oksigen', 'udara', 'bernapas'], b: 'Kunci: Belalang akan mati/lemas karena kehabisan oksigen (udara) untuk bernapas akibat toples ditutup rapat tanpa lubang udara.' },
+    { t: 'esai', k: 'Esai 2 - Kisi 2', q: '27. (Esai 2) Sebutkan perubahan bentuk energi yang terjadi saat Eca menyalakan televisi di ruang tamu! (Dari energi ... menjadi energi ... dan ...)', kunci: ['listrik', 'cahaya', 'bunyi', 'suara'], b: 'Kunci: Energi listrik berubah menjadi energi cahaya (gambar di layar) dan energi bunyi (suara televisi).' },
+    { t: 'esai', k: 'Esai 3 - Kisi 3', q: '28. (Esai 3) Mengapa panjang bayangan tiang bendera di halaman sekolah pada pukul 12.00 siang jauh lebih pendek dibandingkan pada pukul 07.30 pagi?', kunci: ['atas', 'tegak', 'tinggi', 'matahari'], b: 'Kunci: Karena pada pukul 12.00 siang posisi matahari berada tepat di atas kepala (tegak lurus), sedangkan pagi hari matahari masih rendah/miring.' },
+    { t: 'esai', k: 'Esai 4 - Kisi 4', q: '29. (Esai 4) Sebutkan DUA sifat fisik yang dimiliki oleh sendok logam (stainles) sehingga cocok digunakan untuk mengaduk sup yang panas!', kunci: ['keras', 'kuat', 'tahan panas', 'tidak meleleh', 'kedap air'], b: 'Kunci: Keras/kuat (tidak mudah patah) dan tahan panas (tidak meleleh saat terkena kuah panas).' },
+    { t: 'esai', k: 'Esai 5 - Kisi 5', svg: SVG_KISI.tabelTanaman, q: '30. (Esai 5) Perhatikan kembali tabel Pot A, B, dan C! Jika Eca menyiram Pot C setiap hari dan tetap menaruhnya di tempat terang, bagaimanakah kondisi tanaman di Pot C nanti?', kunci: ['subur', 'segar', 'hidup', 'tumbuh'], b: 'Kunci: Tanaman di Pot C akan tumbuh subur dan segar (sama seperti Pot A) karena sudah mendapatkan air dan cahaya matahari yang cukup.' }
+  ];
+    let idx = 0, skor = 0, terjawab = false;
+
+  function ucapkanEca(teks) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.05; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+
+  function muatSoal() {
+    terjawab = false;
+    const s = soalKisiSains[idx];
+    document.getElementById('topik-soal').innerText = s.k;
+    document.getElementById('nomor-soal').innerText = `${idx + 1} / ${soalKisiSains.length}`;
+    document.getElementById('teks-soal').innerText = s.q;
+    document.getElementById('box-bahas').style.display = 'none';
+    document.getElementById('btn-lanjut').style.display = 'none';
+
+    const wadahSvg = document.getElementById('wadah-svg');
+    if (s.svg) { wadahSvg.innerHTML = s.svg; wadahSvg.classList.remove('hidden'); }
+    else { wadahSvg.innerHTML = ''; wadahSvg.classList.add('hidden'); }
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    const wadahEsai = document.getElementById('wadah-esai');
+    wadahOpsi.innerHTML = '';
+
+    if (s.t === 'pg') {
+      wadahOpsi.style.display = 'flex';
+      wadahEsai.style.display = 'none';
+      const huruf = ['A', 'B', 'C', 'D'];
+      s.o.forEach((teks, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = `${huruf[i]}. ${teks}`;
+        btn.onclick = () => cekPG(i, btn);
+        wadahOpsi.appendChild(btn);
+      });
+    } else {
+      wadahOpsi.style.display = 'none';
+      wadahEsai.style.display = 'block';
+      document.getElementById('input-esai').value = '';
+      document.getElementById('btn-cek-esai').disabled = false;
+    }
+  }
+
+  function cekPG(pilihan, btn) {
+    if (terjawab) return;
+    terjawab = true;
+    const s = soalKisiSains[idx];
+    const semuaBtn = document.querySelectorAll('.btn-opsi');
+    if (pilihan === s.a) {
+      btn.classList.add('benar');
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      btn.classList.add('salah');
+      semuaBtn[s.a].classList.add('benar');
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>💡 Pembahasan Kisi-Kisi:</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function cekEsai() {
+    if (terjawab) return;
+    const jawabanUser = document.getElementById('input-esai').value.trim().toLowerCase();
+    if (!jawabanUser) { alert('Ketik jawabannya dulu ya Eca!'); return; }
+    terjawab = true;
+    document.getElementById('btn-cek-esai').disabled = true;
+    const s = soalKisiSains[idx];
+    const isBenar = s.kunci.some(k => jawabanUser.includes(k.toLowerCase()));
+
+    if (isBenar) {
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>${isBenar ? '✅ Jawaban Eca Tepat!' : '❌ Kurang Tepat'}</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function soalBerikutnya() {
+    idx++;
+    if (idx < soalKisiSains.length) { muatSoal(); }
+    else {
+      document.getElementById('layar-kuis').innerHTML = `
+        <h1 style="color:#00695c;">🏆 Prediksi Sains Selesai! 🏆</h1>
+        <p style="font-size:18px;">Total Skor Eca: <strong>${skor} / ${soalKisiSains.length * 10}</strong></p>
+        <p style="color:#555;">Semua 5 kisi-kisi Sains Komperasia 3 sudah dikuasai. Semoga sukses besar hari Sabtu nanti ya Eca!</p>
+        <button class="btn-lanjut" style="display:block;" onclick="location.reload()">Ulangi Latihan 🔄</button>
+        <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+      `;
+    }
+  }
+
+  window.onload = muatSoal;
+</script>
+</body>
+</html>
