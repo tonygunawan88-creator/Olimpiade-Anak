@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Final Sains Komperasia - Eca (30 Soal)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #e8f5e9; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 520px; margin: 10px auto; padding: 20px; border-radius: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #c8e6c9; color: #1b5e20; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .badge-skor { background: #fff9c4; color: #f57f17; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-visual { margin: 10px auto; padding: 10px; background: #fafafa; border: 1.5px solid #eee; border-radius: 15px; display: inline-block; }
+    .box-visual svg { width: 230px; height: 105px; }
+    .teks-soal { font-size: 16.5px; font-weight: 600; color: #212121; margin: 12px 0 18px; line-height: 1.5; text-align: left; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2px solid #81c784; border-radius: 14px; padding: 12px 15px; font-size: 15.5px; font-weight: bold; color: #2e7d32; cursor: pointer; text-align: left; box-shadow: 0 3px 0 #81c784; line-height: 1.4; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #2e7d32; box-shadow: 0 3px 0 #2e7d32; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #e53935; box-shadow: 0 3px 0 #e53935; color: #b71c1c; }
+    .input-esai { width: 100%; padding: 14px; font-size: 16px; border: 2px solid #81c784; border-radius: 14px; margin-bottom: 12px; outline: none; }
+    .btn-cek { background: #2e7d32; color: white; border: none; border-radius: 14px; padding: 14px; width: 100%; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #1b5e20; }
+    .box-bahas { display: none; background: #fffde7; border-left: 5px solid #fbc02d; padding: 14px; border-radius: 12px; margin-top: 15px; text-align: left; font-size: 15px; line-height: 1.5; color: #212121; }
+    .btn-lanjut { display: none; background: #00897b; color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #00695c; }
+    .btn-kembali { background: #78909c; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #546e7a; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="topik-soal">Sains GF</span>
+    <span class="badge-skor" id="info-skor">Skor: 0</span>
+    <span class="badge" id="nomor-soal">1 / 30</span>
+  </div>
+
+  <div class="box-visual hidden" id="wadah-svg"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+
+  <div id="wadah-esai" style="display:none;">
+    <input type="text" id="input-esai" class="input-esai" placeholder="Ketik jawaban Eca di sini...">
+    <button class="btn-cek" id="btn-cek-esai" onclick="cekEsai()">✅ Periksa Jawaban Esai</button>
+  </div>
+
+  <div class="box-bahas" id="box-bahas"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<script>
+  const SVG_SAINS = {
+    faseBulan: `<svg viewBox="0 0 240 85"><rect x="10" y="10" width="45" height="65" fill="#fff" stroke="#333"/><text x="32" y="25" font-size="11" text-anchor="middle" font-weight="bold">A</text><circle cx="32" cy="50" r="14" fill="#212121"/><rect x="65" y="10" width="45" height="65" fill="#fff" stroke="#333"/><text x="87" y="25" font-size="11" text-anchor="middle" font-weight="bold">B</text><circle cx="87" cy="50" r="14" fill="#212121"/><path d="M87 36 A14 14 0 0 0 87 64 Z" fill="#fff"/><rect x="120" y="10" width="45" height="65" fill="#fff" stroke="#333"/><text x="142" y="25" font-size="11" text-anchor="middle" font-weight="bold">C</text><circle cx="142" cy="50" r="14" fill="#212121"/><path d="M142 36 A14 14 0 0 0 142 64 A8 14 0 0 1 142 36 Z" fill="#fff"/><rect x="175" y="10" width="45" height="65" fill="#fff" stroke="#333"/><text x="197" y="25" font-size="11" text-anchor="middle" font-weight="bold">D</text><circle cx="197" cy="50" r="14" fill="#fff" stroke="#212121"/></svg>`,
+    bayanganPohon: `<svg viewBox="0 0 240 95"><circle cx="35" cy="25" r="14" fill="#ffeb3b" stroke="#fbc02d" stroke-width="2"/><line x1="52" y1="32" x2="85" y2="48" stroke="#ff9800" stroke-width="2" stroke-dasharray="3"/><rect x="105" y="45" width="12" height="35" fill="#6d4c41"/><circle cx="111" cy="35" r="22" fill="#4caf50"/><ellipse cx="155" cy="78" rx="35" ry="6" fill="#90a4ae"/><text x="155" y="68" font-size="10" text-anchor="middle" fill="#555">Bayangan</text></svg>`,
+    rantaiMakanan: `<svg viewBox="0 0 250 75"><text x="30" y="42" font-size="26" text-anchor="middle">🌿</text><text x="65" y="40" font-size="16" text-anchor="middle">➡️</text><text x="100" y="42" font-size="26" text-anchor="middle">🐛</text><text x="135" y="40" font-size="16" text-anchor="middle">➡️</text><text x="170" y="42" font-size="26" text-anchor="middle">🐦</text><text x="200" y="40" font-size="16" text-anchor="middle">➡️</text><text x="230" y="42" font-size="26" text-anchor="middle">🐱</text></svg>`,
+    diagramBumi: `<svg viewBox="0 0 240 95"><text x="45" y="25" font-size="11" text-anchor="middle" font-weight="bold">☀️ MATAHARI</text><text x="45" y="48" font-size="11" text-anchor="middle" fill="#ef6c00" font-weight="bold">SIANG ➔</text><text x="145" y="48" font-size="11" text-anchor="middle" font-weight="bold">🌍 BUMI BERPUTAR</text><text x="45" y="75" font-size="11" text-anchor="middle">🌙 BULAN</text><text x="125" y="75" font-size="11" text-anchor="middle">⭐ BINTANG</text><text x="85" y="90" font-size="10" text-anchor="middle" font-weight="bold">MALAM</text></svg>`
+  };
+    const soalSainsGF = [
+    { t: 'pg', k: 'PG No. 1', q: '1. Seekor kucing sering datang ke rumah Rinka. Ketika diberi makanan, ia semakin sering datang. Jika tidak diberi makanan, ia jarang datang. Dari cerita di atas, ciri makhluk hidup yang terlihat jelas adalah ....', o: ['kucing dapat berubah warna', 'kucing dapat membuat makanan sendiri', 'kucing membutuhkan makanan untuk bertahan hidup', 'kucing dapat berubah menjadi benda mati'], a: 2, b: 'Makhluk hidup membutuhkan makanan sebagai sumber energi untuk bertahan hidup.' },
+    { t: 'pg', k: 'PG No. 2', q: '2. Jasmine menanam biji kacang hijau di dua tempat. Tempat A terkena sinar matahari langsung, Tempat B di tempat tertutup tanpa cahaya matahari. Setelah seminggu, hanya biji di Tempat A yang tumbuh. Pernyataan yang benar adalah ....', o: ['biji di tempat B tidak hidup', 'biji dapat tumbuh jika terkena paparan sinar matahari', 'biji tumbuh jika diberi pewarna', 'semua biji dapat tumbuh tanpa adanya cahaya'], a: 1, b: 'Tumbuhan membutuhkan cahaya matahari untuk tumbuh dan melakukan fotosintesis.' },
+    { t: 'pg', k: 'PG No. 3', q: '3. Kepiting bisa hidup di dua tempat yaitu di darat dan di laut. Ketika kepiting diletakkan di pasir kering, batu besar, dan air laut, di manakah kepiting dapat hidup paling lama?', o: ['pasir kering', 'batu besar', 'air laut', 'semua tempat'], a: 2, b: 'Kepiting bernapas dengan insang yang harus selalu basah, sehingga ia bertahan paling lama di air laut.' },
+    { t: 'pg', k: 'PG No. 4', q: '4. Ayam merupakan makhluk hidup yang membutuhkan makanan untuk bertahan hidup. Ketika seekor ayam mencari makan di jalanan melihat banyak benda (batu, plastik, biji-bijian/beras, kertas), ayam akan memakan benda apa?', o: ['batu kerikil', 'kantong plastik', 'biji-bijian / beras', 'potongan kertas'], a: 2, b: 'Ayam adalah hewan pemakan biji-bijian (omnivora).' },
+    { t: 'pg', k: 'PG No. 5', q: '5. Saat masih menjadi berudu, katak bernapas menggunakan insang, sedangkan saat dewasa menggunakan paru-paru dan kulit. Mengapa berudu tidak bernapas menggunakan paru-paru seperti katak dewasa?', o: ['Karena tubuhnya masih hidup di air dan paru-parunya belum berkembang', 'Karena katak kecil tidak membutuhkan oksigen lebih banyak', 'Karena katak kecil bernapas dengan daun yang dihinggapi', 'Karena katak dewasa tidak bisa bernapas di darat'], a: 0, b: 'Berudu hidup sepenuhnya di air dan organ paru-parunya belum tumbuh sempurna.' },
+    { t: 'pg', k: 'PG No. 6', q: '6. Pada tumbuhan tomat, terlihat daunnya tampak layu dan menutup di siang hari yang terik. Namun pada malam hari, daun terlihat kembali segar. Bagian tumbuhan apa yang fungsinya kemungkinan terganggu sehingga terjadi peristiwa seperti itu?', o: ['Akar, karena tidak menyerap cukup air', 'Batang, karena tidak membuat makanan', 'Bunga, karena tidak menarik serangga', 'Buah, karena tidak bisa matang'], a: 0, b: 'Akar berfungsi menyerap air dari tanah. Saat siang panas dan air kurang, daun akan layu.' },
+    { t: 'pg', k: 'PG No. 7', q: '7. Jika sebuah tumbuhan mengalami kekurangan air, bagian tumbuhan manakah yang bertugas pertama kali mencari dan menyerap air di dalam tanah?', o: ['akar', 'daun', 'batang', 'bunga'], a: 0, b: 'Akar berada di dalam tanah dan berfungsi utama menyerap air serta zat hara.' },
+    { t: 'pg', k: 'PG No. 8', q: '8. Cici mengamati cacing tanah di pot bunga yang basah. Ayahnya menjelaskan bahwa cacing bernapas melalui kulitnya yang harus tetap lembab agar udara bisa masuk. Jika tanah di pot menjadi sangat kering, apa yang terjadi pada cacing?', o: ['cacing bernapas lebih cepat', 'cacing dapat hidup lebih lama', 'cacing sulit bernapas karena kulitnya mengering', 'cacing tumbuh sayap untuk terbang ke tempat lembab'], a: 2, b: 'Kulit cacing yang kering tidak bisa mengikat oksigen, sehingga cacing akan kesulitan bernapas.' },
+    { t: 'pg', k: 'PG No. 9', q: '9. Taman sekolah menjadi bau tidak enak karena penumpukan sampah plastik dan sisa makanan di satu sudut sehingga menimbulkan lalat dan semut semakin banyak. Pernyataan yang saling berhubungan di bawah ini adalah ....', o: ['sampah menarik hewan kecil datang', 'semut membantu membersihkan plastik', 'plastik berubah menjadi makanan', 'rumput yang memanggil lalat'], a: 0, b: 'Tumpukan sisa makanan yang membusuk mengeluarkan bau yang mengundang lalat dan semut datang.' },
+    { t: 'pg', k: 'PG No. 10', q: '10. Perhatikan rantai makanan: Rumput -> Belalang -> Katak -> Ular. Jika populasi belalang tiba-tiba meningkat sangat banyak, efek jangka panjang yang paling mungkin terjadi adalah ....', o: ['katak menjadi lebih banyak karena makanan tersedia banyak', 'rumput menjadi bertambah banyak', 'ular menjadi lebih sedikit karena katak kenyang', 'rumput berubah warna menjadi putih'], a: 0, b: 'Karena makanan katak (belalang) melimpah, jumlah katak akan ikut bertambah banyak.' },
+    { t: 'pg', k: 'PG No. 11', q: '11. Dalam sebuah ekosistem terlihat matahari, tumbuhan, dan hewan. Tanpa cahaya matahari, apa bagian dari rantai makanan yang paling pertama terganggu?', o: ['hewan pemakan daging', 'hewan pemakan tumbuhan', 'tumbuhan', 'air'], a: 2, b: 'Tumbuhan adalah produsen yang membutuhkan cahaya matahari langsung untuk membuat makanan.' },
+    { t: 'pg', k: 'PG No. 12', q: '12. Pada malam hari beberapa tanaman rusak dan ditemukan banyak jejak siput. Murid-murid juga melihat tidak ada landak yang biasanya keluar malam mencari makan. Pernyataan yang sesuai adalah ....', o: ['siput aktif malam hari karena tidak ada landak yang memakannya', 'tanaman menjadi rusak karena kekurangan cahaya matahari', 'landak tidak keluar karena takut hujan jika malam hari', 'siput memakan daun di sekitar halaman sekolah karena ingin bermain'], a: 0, b: 'Landak adalah pemangsa siput. Saat landak tidak ada, siput bebas keluar memakan daun tanaman.' },
+    { t: 'pg', k: 'PG No. 13', q: '13. Di halaman sekolah, bayangan tiang bendera diamati tiga kali: pukul 08.00 bayangannya panjang, pukul 12.00 sangat pendek, pukul 15.00 panjang lagi dengan arah berbeda. Apa penyebab perubahan panjang dan arah bayangan tersebut?', o: ['karena bumi berputar sehingga posisi matahari tampak berubah', 'karena tiang bendera bergerak mengikuti matahari', 'karena angin membuat bayangan berubah-ubah', 'karena cahaya dari lampu sekolah memantul pada tiang'], a: 0, b: 'Rotasi (perputaran) bumi menyebabkan matahari tampak bergerak dari timur ke barat sehingga arah bayangan berubah.' },
+    { t: 'pg', k: 'PG No. 14', q: '14. Rendi menjatuhkan bola pingpong dan selembar kertas bersamaan dari meja. Bola pingpong lebih cepat sampai lantai. Mengapa hal tersebut dapat terjadi?', o: ['kertas terlalu ringan sehingga tidak bisa jatuh', 'kertas bergerak lambat karena tertahan udara', 'bola pingpong selalu jatuh lebih dulu apapun yang terjadi', 'kertas membutuhkan cahaya matahari untuk jatuh'], a: 1, b: 'Permukaan kertas yang lebar mengalami hambatan/gesekan udara lebih besar sehingga melayang lebih lambat.' },
+    { t: 'pg', k: 'PG No. 15', q: '15. Radit menaruh gelas bening, bola plastik, dan batu di bawah sinar matahari. Bayangan gelas bening tampak paling pudar dibanding dua benda lainnya. Penyebabnya adalah ....', o: ['gelas bening meneruskan sebagian cahaya sehingga bayangannya tidak sepekat benda lain yang menghalangi cahaya sepenuhnya', 'gelas memiliki cahaya sendiri sehingga bayangannya tampak sangat samar', 'matahari kurang kuat menyinari gelas', 'udara di sekitar gelas lebih tebal'], a: 0, b: 'Gelas bening termasuk benda transparan (tembus cahaya) sehingga cahaya melewatinya dan bayangannya pudar.' },
+      { t: 'pg', k: 'PG No. 16', q: '16. Dua mobil mainan diletakkan di lintasan berbeda: satu lintasan miring tinggi, satunya miring sedikit saja. Saat dilepas bersamaan, mobil di lintasan tinggi bergerak jauh lebih cepat karena ....', o: ['cahaya matahari hanya mengenai lintasan tinggi', 'energi gerak lebih besar pada lintasan yang lebih curam', 'mobil terbuat dari bahan yang berbeda', 'lintasan pendek tidak memberi kesempatan mobil bergerak'], a: 1, b: 'Semakin curam/tinggi lintasan miring, semakin besar gaya dorong gravitasi sehingga energi geraknya lebih besar.' },
+    { t: 'pg', k: 'PG No. 17', q: '17. Saat bermain di pantai, Nisa memperhatikan bayangan tubuhnya pada pagi hari mengarah ke barat, sedangkan sore hari mengarah ke timur. Peristiwa perbedaan arah ini disebabkan oleh ....', o: ['matahari yang terbit dari timur dan tenggelam di barat', 'bumi yang berhenti berputar di tengah hari', 'bulan yang membantu mengubah arah cahaya', 'angin laut yang menggeser bayangan'], a: 0, b: 'Bayangan selalu jatuh berlawanan arah dengan datangnya cahaya matahari (pagi di timur -> bayangan ke barat).' },
+    { t: 'pg', k: 'PG No. 18', q: '18. Tabel panjang bayangan tiang: Pukul 07.00 (150 cm), Pukul 10.00 (70 cm), Pukul 01.00 siang (40 cm), Pukul 04.00 sore (120 cm). Mengapa pada pukul 04.00 sore bayangan kembali menjadi lebih panjang?', o: ['cahaya matahari berhenti bersinar', 'matahari mulai turun sehingga cahaya miring', 'tiang menjadi lebih tinggi', 'bayangan mengikuti arah angin'], a: 1, b: 'Pada sore hari posisi matahari rendah/condong ke barat sehingga sinar datang miring dan bayangan memanjang.' },
+    { t: 'pg', k: 'PG No. 19', svg: SVG_SAINS.faseBulan, q: '19. Seorang anak mengamati seminggu lalu bulan berada pada fase B (separuh), dan hari ini berada pada fase C (sabit). Pernyataan yang sesuai dengan peristiwa di atas adalah ....', o: ['bulan berubah karena memproduksi cahaya berbeda', 'cahaya matahari mengenai bagian bulan yang berbeda seiring waktu', 'bintang membantu bulan terlihat lebih terang', 'bulan berputar mengelilingi bintang lain'], a: 1, b: 'Bulan tidak punya cahaya sendiri; bentuk bulan tampak berubah karena bagian yang terkena sinar matahari bergeser.' },
+    { t: 'pg', k: 'PG No. 20', svg: SVG_SAINS.bayanganPohon, q: '20. Gambar di atas menunjukkan arah cahaya dari kiri atas sehingga bayangan pohon di kanan bawah. Jika arah cahaya berubah menjadi dari bawah ke atas, apa yang akan terjadi?', o: ['bayangan tetap berada di kanan', 'bayangan akan berada di atas pohon', 'bayangan berada di bawah pohon', 'bayangan hilang karena cahaya datang dari dua arah'], a: 1, b: 'Bayangan selalu terbentuk di sisi yang berlawanan dengan sumber cahaya. Jika cahaya dari bawah, bayangan ada di atas.' },
+    { t: 'pg', k: 'PG No. 21', q: '21. Jika cuaca berubah dari berawan menjadi sangat cerah tanpa awan sama sekali, bagaimana perubahan intensitas cahaya pada tanah di sekitar pohon?', o: ['cahaya menjadi lebih kuat', 'cahaya menjadi lebih lemah', 'cahaya tetap sama seperti berawan', 'tanah tidak lagi terkena cahaya'], a: 0, b: 'Tanpa awan yang menghalangi sinar matahari, cahaya yang sampai ke tanah menjadi jauh lebih kuat/terang.' },
+    { t: 'pg', k: 'PG No. 22', q: '22. Pada malam tertentu, bulan terlihat jauh lebih besar daripada biasanya ketika dekat dengan garis cakrawala (moon illusion). Fenomena ini terjadi karena ....', o: ['bulan memang pada malam tertentu saja benar-benar membesar', 'mata manusia mengira bulan lebih besar ketika dekat benda-benda di bumi seperti gedung dan pohon', 'karena efek bintang yang menyinari bulan', 'bulan lebih dekat dengan bumi pada saat malam tertentu saja'], a: 1, b: 'Moon illusion adalah ilusi optik otak manusia yang membandingkan bulan dengan pohon atau gedung di cakrawala.' },
+    { t: 'pg', k: 'PG No. 23', q: '23. Tiga anak bermain mobil-mobilan bertenaga karet elastis. Mobil A diputar 1 kali, mobil B diputar 3 kali, mobil C diputar 5 kali. Mobil C bergerak paling jauh dikarenakan ....', o: ['energi cahaya mengenai mobil C lebih besar', 'energi gerak tersimpan lebih besar pada karet yang diputar lebih banyak', 'putaran karet membuat bayangan mobil dapat bergerak', 'putaran sedikit membawa lebih banyak energi panas'], a: 1, b: 'Semakin banyak karet diputar, semakin besar energi potensial pegas yang berubah menjadi energi gerak.' },
+    { t: 'pg', k: 'PG No. 24', q: '24. Dika memutar kipas angin mainan bertenaga surya. Saat mendung kipas tidak bergerak, namun ketika matahari keluar, kipas langsung berputar. Peristiwa tersebut menunjukkan bahwa ....', o: ['energi surya hanya bisa bekerja saat cuaca panasnya sangat tinggi', 'panel surya membutuhkan cahaya yang cukup untuk dirubah menjadi energi gerak', 'kipas akan bergerak jika terkena banyak angin', 'bayangan awan membuat kipas kehilangan energi'], a: 1, b: 'Panel surya mengubah energi cahaya matahari menjadi energi listrik lalu menjadi energi gerak pada baling-baling.' },
+    { t: 'pg', k: 'PG No. 25', q: '25. Tabel indera hewan: Kucing (Penciuman & Pendengaran), Kelelawar (Pendengaran/ekolokasi), Kupu-kupu (Penglihatan - melihat warna bunga). Pernyataan yang paling tepat adalah ....', o: ['kucing tidak bergantung pada penciuman karena hanya menggunakan penglihatan', 'kelelawar tidak bisa mencari makanan tanpa cahaya karena sangat bergantung pada penglihatan', 'kupu-kupu menggunakan warna pada bunga sebagai petunjuk utama untuk menemukan makanan', 'semua hewan pada tabel menggunakan pendengaran sebagai alat utama'], a: 2, b: 'Sesuai tabel, kupu-kupu mengandalkan indera penglihatan untuk melihat warna bunga yang berisi nektar.' },
+
+    { t: 'esai', k: 'Esai No. 1', q: '26. (Esai 1) Seekor anak ayam berjalan mengikuti induknya mencari makanan, sedangkan tanaman bunga tidak pindah tempat tetapi tumbuh tinggi ke arah cahaya. Sebutkan satu perbedaan cara keduanya memenuhi kebutuhan makanan/energi! (Contoh ketik: ayam bergerak mencari makan, tumbuhan membuat makanan sendiri)', kunci: ['membuat makanan', 'fotosintesis', 'bergerak', 'cahaya'], b: 'Kunci: Hewan (anak ayam) harus bergerak berpindah tempat untuk mencari makanan, sedangkan tumbuhan membuat makanannya sendiri (fotosintesis) dengan bantuan cahaya matahari.' },
+    { t: 'esai', k: 'Esai No. 2', q: '27. (Esai 2) Terdapat tiga benda: 1) semut membawa makanan, 2) mobil mainan tergeletak, 3) tanaman kecil tumbuh ke arah sinar matahari. Ciri makhluk hidup apa yang ditunjukkan oleh benda nomor 1 dan 3? (Contoh ketik: bergerak dan tumbuh)', kunci: ['bergerak', 'tumbuh', 'makan'], b: 'Kunci: Bergerak, membutuhkan makanan, dan tumbuh berkembang (sedangkan mobil mainan adalah benda mati).' },
+    { t: 'esai', k: 'Esai No. 3', svg: SVG_SAINS.rantaiMakanan, q: '28. (Esai 3) Pada rantai makanan: Daun -> Ulat -> Burung -> Kucing. Mengapa kucing tidak memakan daun langsung?', kunci: ['karnivora', 'pemakan daging', 'tidak bisa mencerna'], b: 'Kunci: Karena kucing adalah hewan karnivora (pemakan daging) yang alat pencernaannya hanya cocok untuk memakan hewan lain, bukan tumbuhan.' },
+    { t: 'esai', k: 'Esai No. 4', svg: SVG_SAINS.diagramBumi, q: '29. (Esai 4) Pada diagram rotasi bumi di atas, jika bumi berputar lebih cepat dari biasanya, apa yang terjadi pada waktu siang dan malam?', kunci: ['lebih cepat', 'lebih singkat', 'pendek'], b: 'Kunci: Pergantian siang dan malam akan terjadi lebih cepat (durasi siang dan malam menjadi lebih singkat/pendek).' },
+    { t: 'esai', k: 'Esai No. 5', q: '30. (Esai 5) Sebutkan bagian tumbuhan yang berfungsi menghasilkan makanan (fotosintesis)!', kunci: ['daun'], b: 'Kunci: Daun (menghasilkan makanan melalui fotosintesis). Sementara itu, akar menyerap/menyimpan air dan umbi/batang/buah menyimpan cadangan makanan.' }
+  ];
+    let idx = 0, skor = 0, terjawab = false;
+
+  function ucapkanEca(teks) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.05; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+
+  function muatSoal() {
+    terjawab = false;
+    const s = soalSainsGF[idx];
+    document.getElementById('topik-soal').innerText = s.k;
+    document.getElementById('nomor-soal').innerText = `${idx + 1} / ${soalSainsGF.length}`;
+    document.getElementById('teks-soal').innerText = s.q;
+    document.getElementById('box-bahas').style.display = 'none';
+    document.getElementById('btn-lanjut').style.display = 'none';
+
+    const wadahSvg = document.getElementById('wadah-svg');
+    if (s.svg) { wadahSvg.innerHTML = s.svg; wadahSvg.classList.remove('hidden'); }
+    else { wadahSvg.innerHTML = ''; wadahSvg.classList.add('hidden'); }
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    const wadahEsai = document.getElementById('wadah-esai');
+    wadahOpsi.innerHTML = '';
+
+    if (s.t === 'pg') {
+      wadahOpsi.style.display = 'flex';
+      wadahEsai.style.display = 'none';
+      const huruf = ['a', 'b', 'c', 'd'];
+      s.o.forEach((teks, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opsi';
+        btn.innerText = `${huruf[i]}. ${teks}`;
+        btn.onclick = () => cekPG(i, btn);
+        wadahOpsi.appendChild(btn);
+      });
+    } else {
+      wadahOpsi.style.display = 'none';
+      wadahEsai.style.display = 'block';
+      document.getElementById('input-esai').value = '';
+      document.getElementById('btn-cek-esai').disabled = false;
+    }
+  }
+
+  function cekPG(pilihan, btn) {
+    if (terjawab) return;
+    terjawab = true;
+    const s = soalSainsGF[idx];
+    const semuaBtn = document.querySelectorAll('.btn-opsi');
+    if (pilihan === s.a) {
+      btn.classList.add('benar');
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      btn.classList.add('salah');
+      semuaBtn[s.a].classList.add('benar');
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>💡 Penjelasan Sains:</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function cekEsai() {
+    if (terjawab) return;
+    const jawabanUser = document.getElementById('input-esai').value.trim().toLowerCase();
+    if (!jawabanUser) { alert('Ketik jawabannya dulu ya Eca!'); return; }
+    terjawab = true;
+    document.getElementById('btn-cek-esai').disabled = true;
+    const s = soalSainsGF[idx];
+    const isBenar = s.kunci.some(k => jawabanUser.includes(k.toLowerCase()));
+
+    if (isBenar) {
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>${isBenar ? '✅ Jawaban Eca Tepat!' : '❌ Kurang Tepat'}</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function soalBerikutnya() {
+    idx++;
+    if (idx < soalSainsGF.length) { muatSoal(); }
+    else {
+      document.getElementById('layar-kuis').innerHTML = `
+        <h1 style="color:#2e7d32;">🌿 Grand Final Sains Selesai! 🌿</h1>
+        <p style="font-size:18px;">Total Skor Eca: <strong>${skor} / ${soalSainsGF.length * 10}</strong></p>
+        <p style="color:#555;">Semua 25 Pilihan Ganda dan 5 Esai Sains sudah dikerjakan!</p>
+        <button class="btn-lanjut" style="display:block;" onclick="location.reload()">Ulangi Latihan 🔄</button>
+        <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+      `;
+    }
+  }
+
+  window.onload = muatSoal;
+</script>
+</body>
+</html>
