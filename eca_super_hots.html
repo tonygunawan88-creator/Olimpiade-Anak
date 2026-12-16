@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super-HOTS & Jebakan Final - Eca (25 Soal)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #263238; text-align: center; padding: 15px; margin: 0; color: #333; }
+    .card { background: white; max-width: 520px; margin: 10px auto; padding: 20px; border-radius: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .hidden { display: none !important; }
+    .header-kuis { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #ffebee; color: #c62828; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .badge-skor { background: #fff8e1; color: #f57f17; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .box-visual { margin: 10px auto; padding: 10px; background: #fafafa; border: 1.5px solid #eee; border-radius: 15px; display: inline-block; }
+    .box-visual svg { width: 250px; height: 110px; }
+    .teks-soal { font-size: 16.5px; font-weight: 600; color: #212121; margin: 12px 0 18px; line-height: 1.5; text-align: left; }
+    .grid-opsi { display: flex; flex-direction: column; gap: 10px; }
+    .btn-opsi { background: #fff; border: 2px solid #ef9a9a; border-radius: 14px; padding: 12px 15px; font-size: 15.5px; font-weight: bold; color: #b71c1c; cursor: pointer; text-align: left; box-shadow: 0 3px 0 #ef9a9a; line-height: 1.4; }
+    .btn-opsi:active { transform: translateY(3px); box-shadow: none; }
+    .btn-opsi.benar { background: #c8e6c9; border-color: #2e7d32; box-shadow: 0 3px 0 #2e7d32; color: #1b5e20; }
+    .btn-opsi.salah { background: #ffcdd2; border-color: #c62828; box-shadow: 0 3px 0 #c62828; color: #b71c1c; }
+    .box-bahas { display: none; background: #fff3e0; border-left: 5px solid #e65100; padding: 14px; border-radius: 12px; margin-top: 15px; text-align: left; font-size: 15px; line-height: 1.5; color: #212121; }
+    .btn-lanjut { display: none; background: #d84315; color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #bf360c; }
+    .btn-kembali { background: #546e7a; color: white; border: none; border-radius: 14px; padding: 12px; width: 100%; font-size: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #37474f; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="layar-kuis">
+  <div class="header-kuis">
+    <span class="badge" id="topik-soal">🔥 Super-HOTS</span>
+    <span class="badge-skor" id="info-skor">Skor: 0</span>
+    <span class="badge" id="nomor-soal">1 / 25</span>
+  </div>
+
+  <div class="box-visual hidden" id="wadah-svg"></div>
+  <div class="teks-soal" id="teks-soal">Memuat soal...</div>
+  <div class="grid-opsi" id="wadah-opsi"></div>
+
+  <div class="box-bahas" id="box-bahas"></div>
+  <button class="btn-lanjut" id="btn-lanjut" onclick="soalBerikutnya()">Soal Berikutnya ➡️</button>
+  <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+</div>
+
+<script>
+  const SVG_HOTS = {
+    persegi3x3: `<svg viewBox="0 0 110 110"><rect x="10" y="10" width="90" height="90" fill="#fff3e0" stroke="#e65100" stroke-width="3"/><line x1="40" y1="10" x2="40" y2="100" stroke="#e65100" stroke-width="2"/><line x1="70" y1="10" x2="70" y2="100" stroke="#e65100" stroke-width="2"/><line x1="10" y1="40" x2="100" y2="40" stroke="#e65100" stroke-width="2"/><line x1="10" y1="70" x2="100" y2="70" stroke="#e65100" stroke-width="2"/></svg>`,
+    timbanganHots: `<svg viewBox="0 0 250 90"><rect x="10" y="15" width="105" height="60" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="62" y="42" font-size="12" text-anchor="middle" font-weight="bold">🍎 + 🍌 = 15</text><text x="62" y="62" font-size="12" text-anchor="middle" font-weight="bold">🍌 + 🍊 = 18</text><rect x="135" y="15" width="105" height="60" rx="10" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/><text x="187" y="42" font-size="12" text-anchor="middle" font-weight="bold">🍎 + 🍊 = 13</text><text x="187" y="62" font-size="12" text-anchor="middle" font-weight="bold" fill="#c2185b">🍎+🍌+🍊 = ?</text></svg>`,
+    tabelEksperimen: `<svg viewBox="0 0 260 110"><rect x="5" y="5" width="250" height="100" fill="#fff" stroke="#2e7d32" stroke-width="2"/><line x1="5" y1="30" x2="255" y2="30" stroke="#2e7d32" stroke-width="1.5"/><line x1="5" y1="55" x2="255" y2="55" stroke="#2e7d32"/><line x1="5" y1="80" x2="255" y2="80" stroke="#2e7d32"/><line x1="65" y1="5" x2="65" y2="105" stroke="#2e7d32"/><line x1="160" y1="5" x2="160" y2="105" stroke="#2e7d32"/><text x="35" y="22" font-size="11" text-anchor="middle" font-weight="bold">Wadah</text><text x="112" y="22" font-size="11" text-anchor="middle" font-weight="bold">Isi Wadah</text><text x="207" y="22" font-size="11" text-anchor="middle" font-weight="bold">Tutup</text><text x="35" y="47" font-size="11" text-anchor="middle">Toples 1</text><text x="112" y="47" font-size="11" text-anchor="middle">Kapas Basah + Biji</text><text x="207" y="47" font-size="11" text-anchor="middle">Terbuka (Terang)</text><text x="35" y="72" font-size="11" text-anchor="middle">Toples 2</text><text x="112" y="72" font-size="11" text-anchor="middle">Kapas Kering + Biji</text><text x="207" y="72" font-size="11" text-anchor="middle">Terbuka (Terang)</text><text x="35" y="97" font-size="11" text-anchor="middle">Toples 3</text><text x="112" y="97" font-size="11" text-anchor="middle">Kapas Basah + Biji</text><text x="207" y="97" font-size="11" text-anchor="middle">Rapat Tanpa Udara</text></svg>`
+  };
+    const soalSuperHots = [
+    { k: '🔥 Math HOTS 1', q: '1. [Jebakan Antrean] Eca berdiri dalam satu baris antrean tiket. Jika dihitung dari depan, Eca berada di urutan ke-6. Jika dihitung dari belakang, Eca berada di urutan ke-8. Ada berapa TOTAL anak di dalam barisan itu?', o: ['12 anak', '13 anak', '14 anak', '15 anak'], a: 1, b: 'Jebakan: Jangan langsung 6 + 8 = 14! Karena Eca terhitung DUA kali (dari depan dan dari belakang), maka harus dikurangi 1: (6 + 8) - 1 = 13 anak.' },
+    { k: '🔥 Math HOTS 2', svg: SVG_HOTS.persegi3x3, q: '2. [Komposisi Bangun] Perhatikan papan kotak berukuran 3 x 3 seperti pada gambar! Ada berapa TOTAL SEMUA PERSEGI (ukuran kecil, sedang, dan besar) yang dapat ditemukan?', o: ['9 persegi', '10 persegi', '13 persegi', '14 persegi'], a: 3, b: 'Hitung per ukuran: Persegi kecil (1x1) = 9. Persegi sedang (2x2) = 4. Persegi besar (3x3) = 1. Total = 9 + 4 + 1 = 14 persegi!' },
+    { k: '🔥 Math HOTS 3', svg: SVG_HOTS.timbanganHots, q: '3. [Aljabar Gambar] Diketahui: Apel + Pisang = 15, Pisang + Jeruk = 18, dan Apel + Jeruk = 13. Berapakah nilai dari Apel + Pisang + Jeruk?', o: ['21', '23', '25', '46'], a: 1, b: 'Trik Rahasia: Jumlahkan semua angka (15 + 18 + 13 = 46). Karena setiap buah terhitung 2 kali, bagi 2 hasilnya: 46 : 2 = 23!' },
+    { k: '🔥 Math HOTS 4', q: '4. [Logika Waktu] Seekor siput memanjat tiang setinggi 10 meter. Setiap siang hari ia naik 3 meter, namun saat malam hari ia merosot turun 1 meter. Pada hari ke berapa siput itu PERTAMA KALI mencapai puncak tiang 10 meter?', o: ['Hari ke-4', 'Hari ke-5', 'Hari ke-6', 'Hari ke-10'], a: 1, b: 'Hati-hati jebakan! Hari 1 (naik 3, turun 1 = 2m). Hari 2 (4m). Hari 3 (6m). Hari 4 (8m). Pada siang Hari ke-5 ia naik 3 meter (8 + 3 = 11m), sudah sampai puncak sebelum malam tiba!' },
+    { k: '🔥 Math HOTS 5', q: '5. [Jebakan Selisih Umur] Sekarang umur Kakak 11 tahun dan umur Zio 4 tahun. Berapa tahun lagi jumlah umur Kakak dan Zio menjadi 25 tahun?', o: ['5 tahun lagi', '8 tahun lagi', '10 tahun lagi', '15 tahun lagi'], a: 0, b: 'Jumlah umur sekarang = 11 + 4 = 15 tahun. Butuh tambahan 25 - 15 = 10 tahun. Karena ada DUA orang yang bertambah tua bersamaan, dibagi 2: 10 : 2 = 5 tahun lagi!' },
+    { k: '🔥 Math HOTS 6', q: '6. [Pola Berpikir Mundur] Ibu memiliki sejumlah permen. Separuh (setengah) permennya diberikan kepada Eca. Lalu separuh dari sisanya diberikan kepada Zio. Sekarang permen Ibu tinggal 4 buah. Berapa permen Ibu mula-mula?', o: ['8 permen', '12 permen', '16 permen', '20 permen'], a: 2, b: 'Berpikir mundur dengan mengali 2: Sebelum diberi ke Zio ada 4 x 2 = 8 permen. Sebelum diberi ke Eca ada 8 x 2 = 16 permen!' },
+    { k: '🔥 Math HOTS 7', q: '7. [Potong Kayu] Ayah ingin memotong sebatang kayu panjang menjadi 5 bagian sama panjang. Setiap kali memotong butuh waktu 3 menit. Berapa menit total waktu yang dibutuhkan Ayah?', o: ['15 menit', '12 menit', '9 menit', '8 menit'], a: 1, b: 'Jebakan: Untuk membelah kayu menjadi 5 potong, Ayah hanya perlu melakukan 4 kali pemotongan! Jadi 4 x 3 menit = 12 menit.' },
+    { k: '🔥 Math HOTS 8', q: '8. [Teka-Teki Angka] Aku adalah bilangan dua angka. Angka puluhanku 3 lebih besar dari angka satuanku. Jika kedua angkaku dijumlahkan hasilnya 9. Bilangan berapakah aku?', o: ['36', '54', '63', '72'], a: 2, b: 'Cari dua angka berjumlah 9: (6 dan 3). Karena puluhan lebih besar dari satuan, maka puluhannya 6 dan satuannya 3 = 63.' },
+    { k: '🔥 Math HOTS 9', q: '9. [Perbandingan] Berat 1 semangka sama dengan 3 nanas. Berat 1 nanas sama dengan 2 apel. Jika ada 2 semangka di timbangan kiri, berapa banyak apel di timbangan kanan agar seimbang?', o: ['5 apel', '6 apel', '10 apel', '12 apel'], a: 3, b: '1 semangka = 3 nanas = 3 x 2 apel = 6 apel. Maka 2 semangka = 2 x 6 = 12 apel!' },
+    { k: '🔥 Math HOTS 10', q: '10. [Pola Lompat Ganda] Tentukan dua angka berikutnya dari pola rahasia ini: 2, 3, 4, 6, 6, 9, 8, 12, ..., ...', o: ['10 dan 15', '9 dan 13', '10 dan 14', '12 dan 15'], a: 0, b: 'Ini pola selang-seling! Urutan ganjil (+2): 2, 4, 6, 8 -> 10. Urutan genap (+3): 3, 6, 9, 12 -> 15. Jadi jawabannya 10 dan 15.' },
+    { k: '🔥 Sains HOTS 11', svg: SVG_HOTS.tabelEksperimen, q: '11. [Analisis Variabel] Perhatikan tabel percobaan kecambah kacang hijau di atas! Biji kacang hijau di toples manakah yang akan berkecambah tumbuh paling baik?', o: ['Toples 1 saja', 'Toples 1 dan Toples 2', 'Toples 1 dan Toples 3', 'Semua toples tumbuh sama baik'], a: 0, b: 'Syarat mutlak biji berkecambah adalah Air (kapas basah) + Udara/Oksigen. Toples 2 kering (kurang air), Toples 3 tertutup rapat (kurang oksigen). Hanya Toples 1 yang memenuhi keduanya!' },
+    { k: '🔥 Sains HOTS 12', q: '12. [Jebakan Cahaya & Bayangan] Eca menyalakan DUA buah senter dari arah yang berbeda (satu dari kiri, satu dari kanan) ke arah sebuah botol minum di tengah meja. Berapa banyak bayangan botol yang akan terbentuk di meja?', o: ['Tidak ada bayangan sama sekali', '1 bayangan yang sangat gelap', '2 bayangan di arah yang berbeda', 'Bayangan berubah menjadi warna-warni'], a: 2, b: 'Setiap sumber cahaya yang terhalang benda akan membentuk bayangannya masing-masing. Karena ada 2 senter dari arah berbeda, terbentuk 2 bayangan!' },
+      { k: '🔥 Sains HOTS 13', q: '13. [Logika Ekosistem] Di sebuah kebun terdapat: Sawi -> Ulat -> Burung Pipit -> Kucing. Jika tiba-tiba banyak kucing datang ke kebun itu, apa yang akan terjadi pada tanaman SAWI dalam jangka panjang?', o: ['Sawi habis dimakan ulat', 'Sawi tumbuh semakin banyak dan subur', 'Sawi ikut dimakan oleh kucing', 'Sawi berubah menjadi beracun'], a: 0, b: 'Alur sebab-akibat: Kucing banyak -> burung pipit habis dimakan kucing -> ulat bertambah banyak karena tidak ada pemangsanya -> sawi habis dimakan ulat!' },
+    { k: '🔥 Sains HOTS 14', q: '14. [Sifat Benda Ganda] Ayah ingin membuat gagang panci penggorengan agar tangan Ibu tidak kepanasan dan panci kuat diangkat. Kombinasi sifat fisik yang WAJIB dimiliki bahan gagang panci adalah ....', o: ['penghantar panas yang baik dan lentur', 'penghambat panas (isolator) dan keras/kuat', 'tembus pandang dan mudah meleleh', 'menyerap air dan sangat ringan'], a: 1, b: 'Gagang panci harus menghambat panas (isolator, seperti plastik keras/ebonit atau kayu) agar tidak melepuh di tangan, sekaligus keras/kuat menahan beban panci.' },
+    { k: '🔥 Sains HOTS 15', q: '15. [Perubahan Energi Bertingkat] Pada pembangkit listrik tenaga air (PLTA), air bendungan yang mengalir deras memutar kincir raksasa (turbin) untuk menghasilkan listrik yang menyalakan lampu rumah. Urutan perubahan energinya adalah ....', o: ['energi panas -> energi listrik -> energi gerak', 'energi gerak (air) -> energi listrik -> energi cahaya', 'energi kimia -> energi gerak -> energi bunyi', 'energi cahaya -> energi panas -> energi listrik'], a: 1, b: 'Air mengalir memiliki energi gerak yang memutar turbin generator menjadi energi listrik, lalu diubah lampu menjadi energi cahaya.' },
+    { k: '🔥 Sains HOTS 16', q: '16. [Penalaran Wujud Benda] Mengapa kabel listrik di pinggir jalan raya selalu dipasang agak kendur (melengkung ke bawah) dan tidak ditarik lurus kencang oleh petugas?', o: ['agar burung bisa bertengger dengan nyaman', 'agar kabel tidak putus saat menyusut (memendek) di malam hari yang dingin', 'karena panjang kabelnya memang kelebihan', 'supaya tidak terkena cahaya matahari'], a: 1, b: 'Benda logam memuai saat panas dan menyusut (memendek) saat udara dingin malam hari. Jika dipasang kencang, kabel bisa putus saat menyusut!' },
+    { k: '🔥 Sains HOTS 17', q: '17. [Adaptasi Hewan] Bunglon mengubah warna kulitnya menyerupai daun tempat ia hinggap, sedangkan cicak memutuskan ekornya saat dikejar kucing. Persamaan tujuan dari kedua peristiwa tersebut adalah ....', o: ['untuk menarik perhatian pasangan', 'untuk mengelabui musuh agar selamat dari pemangsa', 'untuk mencari makanan di malam hari', 'untuk mengatur suhu tubuh agar tetap hangat'], a: 1, b: 'Mimikri pada bunglon dan autotomi pada cicak sama-sama bertujuan melindungi diri dari serangan pemangsa.' },
+    { k: '🔥 Sains HOTS 18', q: '18. [Peristiwa Alam] Ketika gerhana matahari total terjadi di siang hari, suasana di bumi tiba-tiba menjadi gelap seperti malam hari selama beberapa menit. Penyebab peristiwa ini adalah ....', o: ['matahari padam sementara karena tertutup awan hitam', 'bulan berada tepat di antara matahari dan bumi sehingga cahaya matahari terhalang bulan', 'bumi berhenti berputar selama beberapa menit', 'bintang-bintang menutupi cahaya matahari'], a: 1, b: 'Gerhana matahari terjadi saat posisi Matahari - Bulan - Bumi berada pada satu garis lurus, sehingga bayangan bulan jatuh menutupi bumi.' },
+    { k: '🔥 Sains HOTS 19', q: '19. [Kesimpulan Percobaan] Tiga bola dengan ukuran SAMA persis (bola besi, bola kayu, bola plastik) dimasukkan ke dalam ember berisi air. Bola besi tenggelam di dasar, bola kayu melayang/mengapung sebagian, dan bola plastik mengapung di atas. Kesimpulan paling tepat adalah ....', o: ['ukuran benda menentukan tenggelam atau mengapung', 'benda yang memiliki massa/berat lebih besar pada ukuran yang sama akan tenggelam', 'semua benda bulat pasti mengapung di air', 'air ember mendorong bola besi ke bawah'], a: 1, b: 'Karena ukurannya sama, perbedaan tenggelam/mengapung disebabkan oleh massa jenis (kerapatan/berat bahan) masing-masing bola.' },
+    { k: '🔥 Sains HOTS 20', q: '20. [Energi & Gesekan] Ketika kedua telapak tangan kita digosok-gosokkan dengan cepat selama 10 detik, telapak tangan terasa hangat. Peristiwa ini membuktikan bahwa ....', o: ['energi panas berubah menjadi energi gerak', 'energi gerak (gesekan) dapat berubah menjadi energi panas', 'tangan kita mengeluarkan listrik', 'udara di sekitar tangan berubah menjadi api'], a: 1, b: 'Gesekan antara dua permukaan (energi gerak) menghasilkan energi panas.' },
+
+    { k: '🔥 KMSI Pola 21', q: '21. [Halaman Buku] Eca membuka sebuah buku cerita. Nomor dua halaman yang saling berhadapan jika dijumlahkan hasilnya 25. Berapakah nomor halaman sebelah KIRI (yang lebih kecil)?', o: ['11', '12', '13', '14'], a: 1, b: 'Dua halaman buku yang berhadapan selalu berurutan (selisih 1). Dua angka berurutan yang dijumlahkan jadi 25 adalah 12 dan 13. Halaman sebelah kiri adalah 12.' },
+    { k: '🔥 KMSI Pola 22', q: '22. [Skor Lomba] Pada lomba cerdas cermat ada 10 soal. Jawaban benar mendapat skor 4, salah mendapat skor (-1), dan tidak dijawab skor 0. Jika Eca menjawab 8 soal benar, 1 soal salah, dan 1 soal tidak dijawab, berapa skor akhir Eca?', o: ['30', '31', '32', '33'], a: 1, b: 'Skor benar = 8 x 4 = 32. Karena salah 1 soal dikurangi 1 poin: 32 - 1 = 31 (tidak dijawab tetap 0).' },
+    { k: '🔥 KMSI Pola 23', q: '23. [Logika Hari] Jika hari ini adalah hari Minggu, maka DUA HARI SEBELUM KEMARIN adalah hari apa?', o: ['Rabu', 'Kamis', 'Jumat', 'Sabtu'], a: 1, b: 'Kerjakan bertahap: Hari ini Minggu -> Kemarin adalah Sabtu -> Dua hari sebelum Sabtu adalah hari KAMIS.' },
+    { k: '🔥 KMSI Pola 24', q: '24. [Kaki Hewan] Di kandang Paman ada 3 ekor kucing dan 4 ekor bebek. Berapa TOTAL seluruh kaki hewan yang ada di kandang Paman?', o: ['14 kaki', '18 kaki', '20 kaki', '22 kaki'], a: 2, b: 'Kucing punya 4 kaki (3 x 4 = 12 kaki). Bebek punya 2 kaki (4 x 2 = 8 kaki). Total = 12 + 8 = 20 kaki.' },
+    { k: '🔥 KMSI Pola 25', q: '25. [Penukaran Uang] Ayah memiliki 4 lembar uang Rp5.000,00. Jika seluruh uang Ayah ditukar dengan uang pecahan Rp2.000,00, berapa lembar uang Rp2.000,00 yang Ayah dapatkan?', o: ['8 lembar', '10 lembar', '12 lembar', '20 lembar'], a: 1, b: 'Total uang Ayah = 4 x Rp5.000 = Rp20.000. Ditukar pecahan Rp2.000: 20.000 : 2.000 = 10 lembar.' }
+  ];
+    let idx = 0, skor = 0, terjawab = false;
+
+  function ucapkanEca(teks) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.includes('id'));
+    u.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Gadis') || v.name.includes('Google')) || voices[0];
+    u.rate = 1.05; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+
+  function muatSoal() {
+    terjawab = false;
+    const s = soalSuperHots[idx];
+    document.getElementById('topik-soal').innerText = s.k;
+    document.getElementById('nomor-soal').innerText = `${idx + 1} / ${soalSuperHots.length}`;
+    document.getElementById('teks-soal').innerText = s.q;
+    document.getElementById('box-bahas').style.display = 'none';
+    document.getElementById('btn-lanjut').style.display = 'none';
+
+    const wadahSvg = document.getElementById('wadah-svg');
+    if (s.svg) { wadahSvg.innerHTML = s.svg; wadahSvg.classList.remove('hidden'); }
+    else { wadahSvg.innerHTML = ''; wadahSvg.classList.add('hidden'); }
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    wadahOpsi.innerHTML = '';
+    const huruf = ['A', 'B', 'C', 'D'];
+    s.o.forEach((teks, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-opsi';
+      btn.innerText = `${huruf[i]}. ${teks}`;
+      btn.onclick = () => cekPG(i, btn);
+      wadahOpsi.appendChild(btn);
+    });
+  }
+
+  function cekPG(pilihan, btn) {
+    if (terjawab) return;
+    terjawab = true;
+    const s = soalSuperHots[idx];
+    const semuaBtn = document.querySelectorAll('.btn-opsi');
+    if (pilihan === s.a) {
+      btn.classList.add('benar');
+      skor += 10;
+      document.getElementById('info-skor').innerText = `Skor: ${skor}`;
+      ucapkanEca('Oke betul Eca!');
+    } else {
+      btn.classList.add('salah');
+      semuaBtn[s.a].classList.add('benar');
+      ucapkanEca('Masih salah nih!');
+    }
+    const bahas = document.getElementById('box-bahas');
+    bahas.innerHTML = `<strong>🔥 Bongkar Jebakan:</strong><br>${s.b}`;
+    bahas.style.display = 'block';
+    document.getElementById('btn-lanjut').style.display = 'block';
+  }
+
+  function soalBerikutnya() {
+    idx++;
+    if (idx < soalSuperHots.length) { muatSoal(); }
+    else {
+      document.getElementById('layar-kuis').innerHTML = `
+        <h1 style="color:#c62828;">🔥 Tantangan Super-HOTS Selesai! 🔥</h1>
+        <p style="font-size:18px;">Total Skor Eca: <strong>${skor} / ${soalSuperHots.length * 10}</strong></p>
+        <p style="color:#555;">Semua 25 soal jebakan dan pola KMSI sudah Eca pelajari triknya. Bismillah juara di Final Provinsi Komperasia 3 besok Sabtu!</p>
+        <button class="btn-lanjut" style="display:block;" onclick="location.reload()">Ulangi Tantangan 🔄</button>
+        <button class="btn-kembali" onclick="window.location.href='index.html'">⬅️ Kembali ke Menu Utama</button>
+      `;
+    }
+  }
+
+  window.onload = muatSoal;
+</script>
+</body>
+</html>
